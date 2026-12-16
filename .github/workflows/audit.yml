@@ -1,0 +1,57 @@
+name: Run content audit
+
+on:
+  workflow_dispatch:
+    inputs:
+      team:
+        description: "Only audit one team (leave blank for every page)"
+        required: false
+      limit:
+        description: "Only audit the first N pages (0 = all)"
+        required: false
+        default: "0"
+      check_links:
+        description: "Check every link for 404s (slower)"
+        type: boolean
+        default: true
+  push:
+    paths:
+      - "data/site-map.csv"
+      - "data/analytics.csv"
+  schedule:
+    - cron: "17 6 1 * *"   # 06:17 UTC on the 1st of every month
+
+permissions:
+  contents: write
+
+concurrency:
+  group: content-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Run the automatic checks
+        env:
+          TEAM: ${{ github.event.inputs.team }}
+          LIMIT: ${{ github.event.inputs.limit || '0' }}
+          LINKS: ${{ github.event.inputs.check_links || 'true' }}
+        run: |
+          ARGS="--limit $LIMIT"
+          [ -n "$TEAM" ] && ARGS="$ARGS --team \"$TEAM\""
+          [ "$LINKS" = "false" ] && ARGS="$ARGS --no-links"
+          eval python audit/audit.py $ARGS
+      - name: Save the results
+        run: |
+          git config user.name "content-audit-bot"
+          git config user.email "content-audit-bot@users.noreply.github.com"
+          git add docs/data/audit.json
+          git diff --cached --quiet || git commit -m "Audit results $(date -u +%Y-%m-%d)"
+          git push

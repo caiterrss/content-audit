@@ -1,0 +1,909 @@
+{
+ "generated": "2026-12-16T17:42:34+00:00",
+ "source": "sample site map (a made-up charity)",
+ "heuristics": [
+  {
+   "key": "relevant",
+   "name": "Relevant",
+   "question": "Does it need to exist? Does it meet user needs, fit the context and feel credible for the organisation?",
+   "mode": "manual",
+   "help": "Your call. If analytics are loaded, you'll see a suggestion based on traffic and engagement."
+  },
+  {
+   "key": "errorFree",
+   "name": "Error-free",
+   "question": "Is the content free from typos, broken links, cut-off text, and missing images?",
+   "mode": "auto",
+   "help": "Checked automatically: broken links, missing images, repeated words, common misspellings, placeholder and cut-off text."
+  },
+  {
+   "key": "informative",
+   "name": "Informative",
+   "question": "Is it reliable, accurate, up-to-date, detailed enough, trustworthy?",
+   "mode": "partial",
+   "help": "Partly automatic: how long since it was last edited, thin content and old dates. Accuracy needs a human."
+  },
+  {
+   "key": "structured",
+   "name": "Structured",
+   "question": "Is it organised in a way that makes it easy to scan? Are there clear headers, short paragraphs, and bullet points?",
+   "mode": "auto",
+   "help": "Checked automatically: one H1, heading order, text between headings, paragraph length and lists."
+  },
+  {
+   "key": "toneOfVoice",
+   "name": "Tone of voice",
+   "question": "Does it use consistent style, voice, and messaging? Is it free from jargon? Is it engaging?",
+   "mode": "partial",
+   "help": "Partly automatic: jargon list, passive voice, talking to 'you'. Check it against your TOV checker too.",
+   "link": ""
+  },
+  {
+   "key": "accessible",
+   "name": "Accessible and inclusive",
+   "question": "Is it concise, easy to understand and does it follow our accessibility guidelines?",
+   "mode": "auto",
+   "help": "Checked automatically: reading ease, sentence length, image alt text, vague link text, page language.",
+   "link": ""
+  },
+  {
+   "key": "actionable",
+   "name": "Actionable",
+   "question": "Is there a clear, appropriate next step?",
+   "mode": "partial",
+   "help": "Partly automatic: looks for links, buttons and forms that tell people what to do next. You decide if it's the right step."
+  }
+ ],
+ "verdict": {
+  "_help": "How the final recommendation is worked out. Percentages are of the total possible score.",
+  "removeIfRelevantAtOrBelow": 1,
+  "removeBelowPercent": 40,
+  "keepAtOrAbovePercent": 80,
+  "updateIfAnyHeuristicAtOrBelow": 2
+ },
+ "spellcheck": false,
+ "pages": [
+  {
+   "url": "https://www.example-charity.org.uk/information/tremor/",
+   "lastEdited": "14/10/2026",
+   "publishing": "Digital",
+   "editing": "Information content",
+   "tracking": "Information content",
+   "title": "Living with tremor",
+   "pageTitle": "Living with tremor | Example Charity",
+   "type": "Information",
+   "words": 104,
+   "readingEase": 88.9,
+   "users": 18234.0,
+   "engagementRate": 0.71,
+   "heuristics": {
+    "errorFree": {
+     "auto": 5,
+     "issues": [],
+     "recommendations": [],
+     "evidence": [
+      "1 links checked, 0 broken",
+      "1 images, 0 missing"
+     ],
+     "mode": "auto"
+    },
+    "structured": {
+     "auto": 5,
+     "issues": [],
+     "recommendations": [],
+     "evidence": [
+      "3 subheadings, about 26 words per section",
+      "5 paragraphs, average 15 words, longest 19",
+      "1 bulleted or numbered lists"
+     ],
+     "mode": "auto"
+    },
+    "accessible": {
+     "auto": 5,
+     "issues": [],
+     "recommendations": [],
+     "evidence": [
+      "Reading ease 88.9 (aim for 60+)",
+      "Average sentence 8.4 words, 0 over 25"
+     ],
+     "mode": "auto"
+    },
+    "informative": {
+     "auto": 5,
+     "issues": [],
+     "recommendations": [],
+     "evidence": [
+      "Last edited 2026-10-14 (site map), 2 months ago",
+      "104 words"
+     ],
+     "mode": "partial"
+    },
+    "toneOfVoice": {
+     "auto": 5,
+     "issues": [],
+     "recommendations": [],
+     "evidence": [
+      "Passive voice in about 0% of sentences",
+      "Says “you” 10 times"
+     ],
+     "mode": "partial"
+    },
+    "actionable": {
+     "auto": 4,
+     "issues": [],
+     "recommendations": [],
+     "evidence": [
+      "1 action links or buttons, 0 forms",
+      "Next step: “Call our free helpline”"
+     ],
+     "mode": "partial"
+    },
+    "relevant": {
+     "auto": 4,
+     "issues": [],
+     "recommendations": [],
+     "evidence": [
+      "18234 users",
+      "71% engagement rate"
+     ],
+     "mode": "manual"
+    }
+   },
+   "status": 200
+  },
+  {
+   "url": "https://www.example-charity.org.uk/information/service-pathway/",
+   "lastEdited": "03/02/2020",
+   "publishing": "Digital",
+   "editing": "Information content",
+   "tracking": "Information content",
+   "title": "Our holistic service user pathway",
+   "pageTitle": "Service user pathway | Example Charity",
+   "type": "Information",
+   "words": 113,
+   "readingEase": 31.4,
+   "users": 23.0,
+   "engagementRate": 0.18,
+   "heuristics": {
+    "errorFree": {
+     "auto": 4,
+     "issues": [
+      "Broken link (404): “click here” → https://www.example-charity.org.uk/pathway-guide/"
+     ],
+     "recommendations": [
+      "Fix or remove the broken links."
+     ],
+     "evidence": [
+      "1 links checked, 1 broken",
+      "0 images, 0 missing"
+     ],
+     "mode": "auto"
+    },
+    "structured": {
+     "auto": 4,
+     "issues": [
+      "1 paragraph(s) over 70 words"
+     ],
+     "recommendations": [
+      "Shorten long paragraphs to one idea each."
+     ],
+     "evidence": [
+      "0 subheadings, about 113 words per section",
+      "3 paragraphs, average 36 words, longest 73",
+      "0 bulleted or numbered lists"
+     ],
+     "mode": "auto"
+    },
+    "accessible": {
+     "auto": 2,
+     "issues": [
+      "Hard to read: reading ease 31.4",
+      "1 long sentence(s), for example: “In order to facilitate the best possible outcomes for service users, the organisation will…”",
+      "1 vague link(s): “click here”",
+      "The page doesn't declare its language"
+     ],
+     "recommendations": [
+      "Use shorter words and sentences.",
+      "Split sentences over 25 words.",
+      "Make link text say where it goes."
+     ],
+     "evidence": [
+      "Reading ease 31.4 (aim for 60+)",
+      "Average sentence 27.0 words, 1 over 25"
+     ],
+     "mode": "auto"
+    },
+    "informative": {
+     "auto": 2,
+     "issues": [
+      "Not edited for 82 months",
+      "Most recent year mentioned is 2019"
+     ],
+     "recommendations": [
+      "Check facts, figures and links are still current, then republish.",
+      "Update dated references."
+     ],
+     "evidence": [
+      "Last edited 2020-02-03 (site map), 82 months ago",
+      "113 words"
+     ],
+     "mode": "partial"
+    },
+    "toneOfVoice": {
+     "auto": 2,
+     "issues": [
+      "Jargon: facilitate, going forward, holistic, in order to, leverage, multidisciplinary, outcomes-focused, pathway",
+      "Lots of passive voice (3 of 4 sentences)"
+     ],
+     "recommendations": [
+      "Swap jargon for everyday words.",
+      "Say who does what: use active voice."
+     ],
+     "evidence": [
+      "Passive voice in about 75% of sentences",
+      "Says “you” 0 times"
+     ],
+     "mode": "partial"
+    },
+    "actionable": {
+     "auto": 2,
+     "issues": [
+      "No clear next step found in the content"
+     ],
+     "recommendations": [
+      "Add a clear next step, like a link, button or contact details."
+     ],
+     "evidence": [
+      "0 action links or buttons, 0 forms"
+     ],
+     "mode": "partial"
+    },
+    "relevant": {
+     "auto": 2,
+     "issues": [
+      "Few people visit and few engage"
+     ],
+     "recommendations": [
+      "Ask whether this page still meets a user need, or could be merged or removed."
+     ],
+     "evidence": [
+      "23 users",
+      "18% engagement rate"
+     ],
+     "mode": "manual"
+    }
+   },
+   "status": 200
+  },
+  {
+   "url": "https://www.example-charity.org.uk/information/research/",
+   "lastEdited": "11/06/2025",
+   "publishing": "Digital",
+   "editing": "Information content",
+   "tracking": "Information content",
+   "title": "About research",
+   "pageTitle": "About research | Example Charity",
+   "type": "Information",
+   "words": 478,
+   "readingEase": 33.3,
+   "users": 4210.0,
+   "engagementRate": 0.44,
+   "heuristics": {
+    "errorFree": {
+     "auto": 5,
+     "issues": [],
+     "recommendations": [],
+     "evidence": [
+      "0 links checked, 0 broken",
+      "0 images, 0 missing"
+     ],
+     "mode": "auto"
+    },
+    "structured": {
+     "auto": 2,
+     "issues": [
+      "Long stretches without a heading (about 478 words per section)",
+      "2 paragraph(s) over 70 words",
+      "No bullet points on a long page"
+     ],
+     "recommendations": [
+      "Break the page up with descriptive subheadings.",
+      "Shorten long paragraphs to one idea each.",
+      "Turn lists of things or steps into bullet points."
+     ],
+     "evidence": [
+      "0 subheadings, about 478 words per section",
+      "2 paragraphs, average 238 words, longest 336",
+      "0 bulleted or numbered lists"
+     ],
+     "mode": "auto"
+    },
+    "accessible": {
+     "auto": 2,
+     "issues": [
+      "Hard to read: reading ease 33.3",
+      "11 long sentence(s), for example: “Research into new treatments is moving quickly and our researchers work with universities …”"
+     ],
+     "recommendations": [
+      "Use shorter words and sentences.",
+      "Split sentences over 25 words."
+     ],
+     "evidence": [
+      "Reading ease 33.3 (aim for 60+)",
+      "Average sentence 43.3 words, 11 over 25"
+     ],
+     "mode": "auto"
+    },
+    "informative": {
+     "auto": 4,
+     "issues": [
+      "Not edited for 18 months"
+     ],
+     "recommendations": [
+      "Check facts, figures and links are still current, then republish."
+     ],
+     "evidence": [
+      "Last edited 2025-06-11 (site map), 18 months ago",
+      "478 words"
+     ],
+     "mode": "partial"
+    },
+    "toneOfVoice": {
+     "auto": 4,
+     "issues": [
+      "Never talks to the reader as “you”"
+     ],
+     "recommendations": [
+      "Talk to the reader directly."
+     ],
+     "evidence": [
+      "Passive voice in about 0% of sentences",
+      "Says “you” 0 times"
+     ],
+     "mode": "partial"
+    },
+    "actionable": {
+     "auto": 2,
+     "issues": [
+      "No clear next step found in the content"
+     ],
+     "recommendations": [
+      "Add a clear next step, like a link, button or contact details."
+     ],
+     "evidence": [
+      "0 action links or buttons, 0 forms"
+     ],
+     "mode": "partial"
+    },
+    "relevant": {
+     "auto": 4,
+     "issues": [],
+     "recommendations": [],
+     "evidence": [
+      "4210 users",
+      "44% engagement rate"
+     ],
+     "mode": "manual"
+    }
+   },
+   "status": 200
+  },
+  {
+   "url": "https://www.example-charity.org.uk/fundraise/",
+   "lastEdited": "20/11/2025",
+   "publishing": "Digital",
+   "editing": "Fundraising",
+   "tracking": "Fundraising",
+   "title": "Fundraise for us",
+   "pageTitle": "Fundraise for us | Example Charity",
+   "type": "Fundraise",
+   "words": 93,
+   "readingEase": 79.6,
+   "users": 9120.0,
+   "engagementRate": 0.52,
+   "heuristics": {
+    "errorFree": {
+     "auto": 1,
+     "issues": [
+      "Broken link (404): “see our events” → https://www.example-charity.org.uk/events/old-event-2021/",
+      "Missing image: /img/missing-runner.jpg",
+      "“definately” → definitely",
+      "“seperate” → separate",
+      "Repeated word: “the the”",
+      "Possibly cut-off text: “…Our new challenge events for next year will be announced...”",
+      "Placeholder text left in: “Lorem ipsum”",
+      "Placeholder text left in: “TBC”"
+     ],
+     "recommendations": [
+      "Fix or remove the broken links.",
+      "Replace or remove the missing images.",
+      "Proofread the flagged words (some may be names or terms you use on purpose).",
+      "Finish or remove cut-off and placeholder text."
+     ],
+     "evidence": [
+      "2 links checked, 1 broken",
+      "2 images, 1 missing"
+     ],
+     "mode": "auto"
+    },
+    "structured": {
+     "auto": 5,
+     "issues": [],
+     "recommendations": [],
+     "evidence": [
+      "3 subheadings, about 23 words per section",
+      "6 paragraphs, average 14 words, longest 23",
+      "0 bulleted or numbered lists"
+     ],
+     "mode": "auto"
+    },
+    "accessible": {
+     "auto": 4,
+     "issues": [
+      "1 image(s) with no alt text"
+     ],
+     "recommendations": [
+      "Add alt text (or alt=\"\" for decorative images)."
+     ],
+     "evidence": [
+      "Reading ease 79.6 (aim for 60+)",
+      "Average sentence 10.1 words, 0 over 25"
+     ],
+     "mode": "auto"
+    },
+    "informative": {
+     "auto": 3,
+     "issues": [
+      "Not edited for 13 months",
+      "Thin content: 93 words"
+     ],
+     "recommendations": [
+      "Check facts, figures and links are still current, then republish.",
+      "Check the page answers the user's question fully, or merge it with a related page."
+     ],
+     "evidence": [
+      "Last edited 2025-11-20 (site map), 13 months ago",
+      "93 words"
+     ],
+     "mode": "partial"
+    },
+    "toneOfVoice": {
+     "auto": 5,
+     "issues": [],
+     "recommendations": [],
+     "evidence": [
+      "Passive voice in about 12% of sentences",
+      "Says “you” 3 times"
+     ],
+     "mode": "partial"
+    },
+    "actionable": {
+     "auto": 4,
+     "issues": [],
+     "recommendations": [],
+     "evidence": [
+      "2 action links or buttons, 0 forms",
+      "Next step: “Download the bake sale pack”",
+      "Next step: “see our events”"
+     ],
+     "mode": "partial"
+    },
+    "relevant": {
+     "auto": 4,
+     "issues": [],
+     "recommendations": [],
+     "evidence": [
+      "9120 users",
+      "52% engagement rate"
+     ],
+     "mode": "manual"
+    }
+   },
+   "status": 200
+  },
+  {
+   "url": "https://www.example-charity.org.uk/fundraise/gift-aid/",
+   "lastEdited": "01/09/2023",
+   "publishing": "Digital",
+   "editing": "Fundraising",
+   "tracking": "Fundraising",
+   "title": "Gift Aid",
+   "pageTitle": "Gift Aid | Example Charity",
+   "type": "Fundraise",
+   "words": 12,
+   "readingEase": null,
+   "users": 310.0,
+   "engagementRate": 0.29,
+   "heuristics": {
+    "errorFree": {
+     "auto": 5,
+     "issues": [],
+     "recommendations": [],
+     "evidence": [
+      "0 links checked, 0 broken",
+      "0 images, 0 missing"
+     ],
+     "mode": "auto"
+    },
+    "structured": {
+     "auto": 5,
+     "issues": [],
+     "recommendations": [],
+     "evidence": [
+      "0 subheadings, about 12 words per section",
+      "1 paragraphs, average 10 words, longest 10",
+      "0 bulleted or numbered lists"
+     ],
+     "mode": "auto"
+    },
+    "accessible": {
+     "auto": 5,
+     "issues": [],
+     "recommendations": [],
+     "evidence": [
+      "Average sentence 10.0 words, 0 over 25"
+     ],
+     "mode": "auto"
+    },
+    "informative": {
+     "auto": 2,
+     "issues": [
+      "Not edited for 39 months",
+      "Thin content: 12 words"
+     ],
+     "recommendations": [
+      "Check facts, figures and links are still current, then republish.",
+      "Check the page answers the user's question fully, or merge it with a related page."
+     ],
+     "evidence": [
+      "Last edited 2023-09-01 (site map), 39 months ago",
+      "12 words"
+     ],
+     "mode": "partial"
+    },
+    "toneOfVoice": {
+     "auto": 5,
+     "issues": [],
+     "recommendations": [],
+     "evidence": [
+      "Passive voice in about 0% of sentences",
+      "Says “you” 1 times"
+     ],
+     "mode": "partial"
+    },
+    "actionable": {
+     "auto": 2,
+     "issues": [
+      "No clear next step found in the content"
+     ],
+     "recommendations": [
+      "Add a clear next step, like a link, button or contact details."
+     ],
+     "evidence": [
+      "0 action links or buttons, 0 forms"
+     ],
+     "mode": "partial"
+    },
+    "relevant": {
+     "auto": 3,
+     "issues": [
+      "Low engagement"
+     ],
+     "recommendations": [],
+     "evidence": [
+      "310 users",
+      "29% engagement rate"
+     ],
+     "mode": "manual"
+    }
+   },
+   "status": 200
+  },
+  {
+   "url": "https://www.example-charity.org.uk/donate/",
+   "lastEdited": "02/12/2026",
+   "publishing": "Digital",
+   "editing": "Fundraising",
+   "tracking": "Fundraising",
+   "title": "Donate",
+   "pageTitle": "Donate | Example Charity",
+   "type": "Donate",
+   "words": 16,
+   "readingEase": null,
+   "users": 30111.0,
+   "engagementRate": 0.63,
+   "heuristics": {
+    "errorFree": {
+     "auto": 5,
+     "issues": [],
+     "recommendations": [],
+     "evidence": [
+      "0 links checked, 0 broken",
+      "0 images, 0 missing"
+     ],
+     "mode": "auto"
+    },
+    "structured": {
+     "auto": 4,
+     "issues": [
+      "2 H1 headings on the page (there should be one)"
+     ],
+     "recommendations": [
+      "Give the page a single, clear H1."
+     ],
+     "evidence": [
+      "0 subheadings, about 16 words per section",
+      "1 paragraphs, average 9 words, longest 9",
+      "0 bulleted or numbered lists"
+     ],
+     "mode": "auto"
+    },
+    "accessible": {
+     "auto": 5,
+     "issues": [],
+     "recommendations": [],
+     "evidence": [
+      "Average sentence 9.0 words, 0 over 25"
+     ],
+     "mode": "auto"
+    },
+    "informative": {
+     "auto": 4,
+     "issues": [
+      "Thin content: 16 words"
+     ],
+     "recommendations": [
+      "Check the page answers the user's question fully, or merge it with a related page."
+     ],
+     "evidence": [
+      "Last edited 2026-12-02 (site map), 0 months ago",
+      "16 words"
+     ],
+     "mode": "partial"
+    },
+    "toneOfVoice": {
+     "auto": 5,
+     "issues": [],
+     "recommendations": [],
+     "evidence": [
+      "Passive voice in about 0% of sentences",
+      "Says “you” 1 times"
+     ],
+     "mode": "partial"
+    },
+    "actionable": {
+     "auto": 4,
+     "issues": [],
+     "recommendations": [],
+     "evidence": [
+      "1 action links or buttons, 1 forms",
+      "Next step: “Donate now”"
+     ],
+     "mode": "partial"
+    },
+    "relevant": {
+     "auto": 4,
+     "issues": [],
+     "recommendations": [],
+     "evidence": [
+      "30111 users",
+      "63% engagement rate"
+     ],
+     "mode": "manual"
+    }
+   },
+   "status": 200
+  },
+  {
+   "url": "https://www.example-charity.org.uk/about/history/",
+   "lastEdited": "15/03/2024",
+   "publishing": "Digital",
+   "editing": "Digital",
+   "tracking": "Digital",
+   "title": "Our history",
+   "pageTitle": "Our history | Example Charity",
+   "type": "About",
+   "words": 56,
+   "readingEase": 63.9,
+   "users": 640.0,
+   "engagementRate": 0.38,
+   "heuristics": {
+    "errorFree": {
+     "auto": 5,
+     "issues": [],
+     "recommendations": [],
+     "evidence": [
+      "0 links checked, 0 broken",
+      "0 images, 0 missing"
+     ],
+     "mode": "auto"
+    },
+    "structured": {
+     "auto": 4,
+     "issues": [
+      "Heading levels skip 1 time(s), for example H2 to H4"
+     ],
+     "recommendations": [
+      "Use heading levels in order (H2, then H3)."
+     ],
+     "evidence": [
+      "3 subheadings, about 14 words per section",
+      "2 paragraphs, average 20 words, longest 23",
+      "1 bulleted or numbered lists"
+     ],
+     "mode": "auto"
+    },
+    "accessible": {
+     "auto": 5,
+     "issues": [],
+     "recommendations": [],
+     "evidence": [
+      "Reading ease 63.9 (aim for 60+)",
+      "Average sentence 9.4 words, 0 over 25"
+     ],
+     "mode": "auto"
+    },
+    "informative": {
+     "auto": 2,
+     "issues": [
+      "Not edited for 33 months",
+      "Thin content: 56 words"
+     ],
+     "recommendations": [
+      "Check facts, figures and links are still current, then republish.",
+      "Check the page answers the user's question fully, or merge it with a related page."
+     ],
+     "evidence": [
+      "Last edited 2024-03-15 (site map), 33 months ago",
+      "56 words"
+     ],
+     "mode": "partial"
+    },
+    "toneOfVoice": {
+     "auto": 5,
+     "issues": [],
+     "recommendations": [],
+     "evidence": [
+      "Passive voice in about 20% of sentences",
+      "Says “you” 0 times"
+     ],
+     "mode": "partial"
+    },
+    "actionable": {
+     "auto": 2,
+     "issues": [
+      "No clear next step found in the content"
+     ],
+     "recommendations": [
+      "Add a clear next step, like a link, button or contact details."
+     ],
+     "evidence": [
+      "0 action links or buttons, 0 forms"
+     ],
+     "mode": "partial"
+    },
+    "relevant": {
+     "auto": 4,
+     "issues": [],
+     "recommendations": [],
+     "evidence": [
+      "640 users",
+      "38% engagement rate"
+     ],
+     "mode": "manual"
+    }
+   },
+   "status": 200
+  },
+  {
+   "url": "https://www.example-charity.org.uk/volunteer/",
+   "lastEdited": "30/09/2026",
+   "publishing": "Digital",
+   "editing": "Volunteering",
+   "tracking": "Volunteering",
+   "title": "Volunteer with us",
+   "pageTitle": "Volunteer with us | Example Charity",
+   "type": "Volunteer",
+   "words": 58,
+   "readingEase": 63.0,
+   "users": 2870.0,
+   "engagementRate": 0.58,
+   "heuristics": {
+    "errorFree": {
+     "auto": 5,
+     "issues": [],
+     "recommendations": [],
+     "evidence": [
+      "2 links checked, 0 broken",
+      "1 links couldn't be checked (timeouts or blocked)",
+      "0 images, 0 missing"
+     ],
+     "mode": "auto"
+    },
+    "structured": {
+     "auto": 5,
+     "issues": [],
+     "recommendations": [],
+     "evidence": [
+      "2 subheadings, about 19 words per section",
+      "4 paragraphs, average 10 words, longest 21",
+      "1 bulleted or numbered lists"
+     ],
+     "mode": "auto"
+    },
+    "accessible": {
+     "auto": 4,
+     "issues": [
+      "1 vague link(s): “Read more”"
+     ],
+     "recommendations": [
+      "Make link text say where it goes."
+     ],
+     "evidence": [
+      "Reading ease 63.0 (aim for 60+)",
+      "Average sentence 7.0 words, 0 over 25"
+     ],
+     "mode": "auto"
+    },
+    "informative": {
+     "auto": 4,
+     "issues": [
+      "Thin content: 58 words"
+     ],
+     "recommendations": [
+      "Check the page answers the user's question fully, or merge it with a related page."
+     ],
+     "evidence": [
+      "Last edited 2026-09-30 (site map), 3 months ago",
+      "58 words"
+     ],
+     "mode": "partial"
+    },
+    "toneOfVoice": {
+     "auto": 5,
+     "issues": [],
+     "recommendations": [],
+     "evidence": [
+      "Passive voice in about 0% of sentences",
+      "Says “you” 2 times"
+     ],
+     "mode": "partial"
+    },
+    "actionable": {
+     "auto": 4,
+     "issues": [],
+     "recommendations": [],
+     "evidence": [
+      "2 action links or buttons, 0 forms",
+      "Next step: “See current volunteer roles”",
+      "Next step: “Read more”"
+     ],
+     "mode": "partial"
+    },
+    "relevant": {
+     "auto": 4,
+     "issues": [],
+     "recommendations": [],
+     "evidence": [
+      "2870 users",
+      "58% engagement rate"
+     ],
+     "mode": "manual"
+    }
+   },
+   "status": 200
+  },
+  {
+   "url": "https://www.example-charity.org.uk/old-campaign/",
+   "lastEdited": "01/01/2019",
+   "publishing": "Digital",
+   "editing": "Campaigns",
+   "tracking": "Campaigns",
+   "status": 404,
+   "error": "Page returned 404",
+   "title": "https://www.example-charity.org.uk/old-campaign/",
+   "heuristics": {}
+  }
+ ],
+ "sample": true
+}

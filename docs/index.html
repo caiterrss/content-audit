@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Content audit</title>
+<meta name="claude:search" content="A content audit dashboard. Pages from a site map are split into team tabs, scored automatically against seven content heuristics, then reviewed by hand with 1 to 5 ratings, issues and recommendations. Each page gets a keep, update or remove verdict. Each team has a plant that grows from seed to bloom as its pages are reviewed. Scrapbook style with crayon doodles, butter and olive colours.">
+<link rel="icon" href="assets/monogram.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the audit</a>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#all"><img src="assets/monogram.svg" alt=""><span>Content audit</span></a>
+    <div class="top-actions">
+      <button class="btn btn--sm" id="map-btn" aria-haspopup="true" aria-expanded="false">Add site map</button>
+      <div class="menu menu--wide" id="map-menu" hidden>
+        <label for="map-file">Upload a CSV file…</label>
+        <button id="drive-btn">Choose from Google Drive…</button>
+        <div class="sheet-form" id="drive-extra">
+          <p class="mhelp" id="drive-help">Pick the site map spreadsheet. The tool reads the Live site map tab.</p>
+          <div id="tab-pick" hidden>
+            <label for="tab-select">Which tab is the site map?</label>
+            <div class="sheet-row"><select id="tab-select"></select><button class="btn btn--sm" id="tab-load">Load</button></div>
+          </div>
+          <p class="merr" id="drive-err" role="alert"></p>
+        </div>
+        <button id="drive-refresh" hidden>Refresh from Google Drive</button>
+      </div>
+      <input type="file" id="map-file" accept=".csv,.tsv,text/csv" class="sr-only">
+      <input type="file" id="load-file" accept=".json,application/json" class="sr-only">
+      <button class="btn btn--ghost btn--sm" id="export-btn" aria-haspopup="true" aria-expanded="false">More</button>
+      <div class="menu" id="export-menu" hidden>
+        <button data-export="csv-tab">Export this tab as CSV</button>
+        <button data-export="csv-all">Export every page as CSV</button>
+        <button data-export="copy-tab">Copy this tab (paste into Sheets)</button>
+        <button data-export="reviews">Save reviews (reviews.json)</button>
+        <label for="import-reviews">Load reviews…</label>
+        <label for="load-file">Load an audit.json file…</label>
+        <button data-clear-map>Remove uploaded site map</button>
+      </div>
+      <input type="file" id="import-reviews" accept=".json,application/json" class="sr-only">
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <img class="doodle d-spiral" src="assets/doodles/spiral.svg" alt="">
+    <img class="doodle d-sparkle1" src="assets/doodles/sparkle.svg" alt="">
+    <img class="doodle d-sparkle2" src="assets/doodles/sparkle.svg" alt="">
+    <div class="wrap hero-in">
+      <div>
+        <p class="label" id="hero-label">2026 annual content audit</p>
+        <h1>Tend the<br>site</h1>
+        <img class="underline" src="assets/doodles/scribble-underline.svg" alt="">
+        <p class="lede">Every page, rated against seven heuristics. The robot does the counting, you make the calls. Then decide what to keep, update or remove.</p>
+        <p class="meta" id="hero-meta">Loading results…</p>
+      </div>
+      <div class="tally" id="tally" aria-live="polite"></div>
+    </div>
+  </section>
+  <div class="checker" role="presentation"></div>
+
+  <nav class="tabs-wrap" aria-label="Teams">
+    <div class="wrap"><div class="tabs scroll" id="tabs" role="tablist"></div></div>
+  </nav>
+
+  <section class="team" id="team">
+    <div class="wrap">
+      <div class="team-head">
+        <div>
+          <p class="label" id="team-label">Responsible for tracking</p>
+          <h2 id="team-name">All teams</h2>
+          <p class="team-sub" id="team-sub"></p>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="chips" id="filters" role="group" aria-label="Show">
+          <button class="chip" data-f="all" aria-pressed="true">All</button>
+          <button class="chip" data-f="todo" aria-pressed="false">To review</button>
+          <button class="chip" data-f="Keep" aria-pressed="false">Keep</button>
+          <button class="chip" data-f="Update" aria-pressed="false">Update</button>
+          <button class="chip" data-f="Remove" aria-pressed="false">Remove</button>
+          <button class="chip" data-f="error" aria-pressed="false">Couldn't load</button>
+        </div>
+        <div class="tool-right">
+          <label class="sr-only" for="search">Search pages</label>
+          <input id="search" type="search" placeholder="Search titles and URLs">
+          <label class="sr-only" for="sort">Sort</label>
+          <select id="sort">
+            <option value="score">Lowest score first</option>
+            <option value="scoreDesc">Highest score first</option>
+            <option value="edited">Oldest edit first</option>
+            <option value="users">Most visited first</option>
+            <option value="title">A to Z</option>
+          </select>
+          <button class="btn btn--sm" id="tend-btn">Start reviewing</button>
+        </div>
+      </div>
+
+      <div class="list-head" aria-hidden="true">
+        <span>Page</span><span>Heuristics</span><span>Score</span><span>Verdict</span>
+      </div>
+      <ol class="list" id="list"></ol>
+      <p class="empty" id="empty" hidden></p>
+    </div>
+  </section>
+
+  <section class="how">
+    <img class="doodle d-coil" src="assets/doodles/coil.svg" alt="">
+    <div class="wrap how-in">
+      <div>
+        <h2>How it scores</h2>
+        <p>Each heuristic is rated 1 (poor) to 5 (great), so a page can score up to 35. Automatic ratings are a starting point. Change any of them and your rating wins.</p>
+        <ul class="rules" id="rules"></ul>
+      </div>
+      <ol class="heur-list" id="heur-list"></ol>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap"><p>Plain words, deep roots. <span id="foot-source"></span></p></div>
+</footer>
+
+<!-- Review panel -->
+<div class="scrim" id="scrim" hidden></div>
+<aside class="panel" id="panel" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="p-title" hidden>
+  <div class="panel-head">
+    <div class="panel-nav">
+      <button class="icon-btn" id="p-prev" aria-label="Previous page">←</button>
+      <span class="label" id="p-pos"></span>
+      <button class="icon-btn" id="p-next" aria-label="Next page">→</button>
+    </div>
+    <button class="icon-btn" id="p-close" aria-label="Close">✕</button>
+  </div>
+  <div class="panel-body" id="panel-body"></div>
+</aside>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="confetti" id="confetti" aria-hidden="true"></div>
+
+<script src="google-config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

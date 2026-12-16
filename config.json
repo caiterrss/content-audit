@@ -1,0 +1,123 @@
+{
+  "_readme": "Settings for the content audit. Change these to fit your site. Ratings are 1 (poor) to 5 (great).",
+
+  "siteMap": {
+    "csvUrl": "",
+    "csvFile": "data/site-map.csv",
+    "_csvUrl_help": "Optional. In Google Sheets: File > Share > Publish to web > choose the 'Live site map' tab > CSV. Paste the link here and the audit reads it fresh every run.",
+    "columns": {
+      "url": ["page"],
+      "lastEdited": ["last edited"],
+      "publishing": ["responsible for publishing"],
+      "editing": ["responsible for editing"],
+      "tracking": ["responsible for tracking"],
+      "removed": ["deleted, archived or changed url"]
+    }
+  },
+
+  "analytics": {
+    "csvFile": "data/analytics.csv",
+    "_help": "Optional. A CSV with columns: Page URL, Total users, Engagement rate. Used to suggest a 'Relevant' rating and fill those columns in the export.",
+    "lowUsers": 50,
+    "lowEngagementRate": 0.35
+  },
+
+  "crawl": {
+    "userAgent": "ContentAuditBot/1.0 (internal content audit)",
+    "timeoutSeconds": 15,
+    "delaySeconds": 0.5,
+    "maxPages": 0,
+    "checkLinks": true,
+    "maxLinksPerPage": 60,
+    "checkExternalLinks": true,
+    "contentSelectors": ["main", "article", "[role=main]", "#main-content", "#content", ".main-content"]
+  },
+
+  "heuristics": [
+    {
+      "key": "relevant",
+      "name": "Relevant",
+      "question": "Does it need to exist? Does it meet user needs, fit the context and feel credible for the organisation?",
+      "mode": "manual",
+      "help": "Your call. If analytics are loaded, you'll see a suggestion based on traffic and engagement."
+    },
+    {
+      "key": "errorFree",
+      "name": "Error-free",
+      "question": "Is the content free from typos, broken links, cut-off text, and missing images?",
+      "mode": "auto",
+      "help": "Checked automatically: broken links, missing images, repeated words, common misspellings, placeholder and cut-off text."
+    },
+    {
+      "key": "informative",
+      "name": "Informative",
+      "question": "Is it reliable, accurate, up-to-date, detailed enough, trustworthy?",
+      "mode": "partial",
+      "help": "Partly automatic: how long since it was last edited, thin content and old dates. Accuracy needs a human."
+    },
+    {
+      "key": "structured",
+      "name": "Structured",
+      "question": "Is it organised in a way that makes it easy to scan? Are there clear headers, short paragraphs, and bullet points?",
+      "mode": "auto",
+      "help": "Checked automatically: one H1, heading order, text between headings, paragraph length and lists."
+    },
+    {
+      "key": "toneOfVoice",
+      "name": "Tone of voice",
+      "question": "Does it use consistent style, voice, and messaging? Is it free from jargon? Is it engaging?",
+      "mode": "partial",
+      "help": "Partly automatic: jargon list, passive voice, talking to 'you'. Check it against your TOV checker too.",
+      "link": ""
+    },
+    {
+      "key": "accessible",
+      "name": "Accessible and inclusive",
+      "question": "Is it concise, easy to understand and does it follow our accessibility guidelines?",
+      "mode": "auto",
+      "help": "Checked automatically: reading ease, sentence length, image alt text, vague link text, page language.",
+      "link": ""
+    },
+    {
+      "key": "actionable",
+      "name": "Actionable",
+      "question": "Is there a clear, appropriate next step?",
+      "mode": "partial",
+      "help": "Partly automatic: looks for links, buttons and forms that tell people what to do next. You decide if it's the right step."
+    }
+  ],
+
+  "verdict": {
+    "_help": "How the final recommendation is worked out. Percentages are of the total possible score.",
+    "removeIfRelevantAtOrBelow": 1,
+    "removeBelowPercent": 40,
+    "keepAtOrAbovePercent": 80,
+    "updateIfAnyHeuristicAtOrBelow": 2
+  },
+
+  "thresholds": {
+    "monthsUntilStale": 12,
+    "thinContentWords": 100,
+    "longParagraphWords": 70,
+    "wordsPerHeading": 300,
+    "longSentenceWords": 25,
+    "targetReadingEase": 60
+  },
+
+  "jargon": [
+    "utilise", "utilize", "leverage", "facilitate", "stakeholder", "synergy", "holistic",
+    "going forward", "in order to", "commence", "endeavour", "ascertain", "deliverable",
+    "best practice", "paradigm", "robust", "impactful", "key learnings", "touch base",
+    "pathway", "service user", "signpost", "empower", "capacity building", "outcomes-focused",
+    "multidisciplinary", "co-produce", "in terms of", "with regard to", "prior to", "in the event of"
+  ],
+
+  "vagueLinkText": ["click here", "here", "read more", "more", "find out more", "this link", "link", "learn more"],
+
+  "actionVerbs": [
+    "donate", "give", "call", "phone", "ring", "email", "contact", "find", "search", "read", "download",
+    "order", "sign up", "join", "register", "book", "apply", "get", "start", "talk", "speak", "ask",
+    "share", "visit", "see", "watch", "listen", "try", "use", "check", "volunteer", "fundraise",
+    "take part", "learn", "discover", "explore", "request", "subscribe", "chat", "go to", "browse"
+  ]
+}
