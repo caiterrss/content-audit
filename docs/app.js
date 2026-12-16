@@ -259,12 +259,12 @@ const teams = () => {
 const teamPages = () => ui.team === 'all' ? data.pages : data.pages.filter(p => slug(p.tracking || 'Unassigned') === ui.team);
 function route() {
   const h = location.hash.slice(1) || 'dashboard';
-  const view = h === 'results' || h.startsWith('team-') ? 'results' : h === 'how-it-works' ? 'how' : 'dashboard';
+  const view = h === 'results' || h.startsWith('team-') ? 'results' : h === 'how-it-works' ? 'how' : h === 'get-started' ? 'start' : 'dashboard';
   ui.team = h.startsWith('team-') ? h.slice(5) : 'all';
   if (view !== ui.view) { ui.view = view; scrollTo(0, 0); }
-  ['dashboard', 'results', 'how'].forEach(v => { $(`#view-${v}`).hidden = v !== view; });
+  ['dashboard', 'start', 'results', 'how'].forEach(v => { $(`#view-${v}`).hidden = v !== view; });
   $$('.nav a').forEach(a => a.dataset.view === view ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  document.title = { dashboard: 'Content audit', results: 'Audit results · Content audit', how: 'How it works · Content audit' }[view];
+  document.title = { dashboard: 'Content audit', start: 'Get started · Content audit', results: 'Audit results · Content audit', how: 'How it works · Content audit' }[view];
   ui.shown = 150; render();
 }
 addEventListener('hashchange', route);
