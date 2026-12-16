@@ -55,16 +55,6 @@ h1, h2 { font-family: var(--display); font-weight: 400; text-transform: uppercas
 .top-actions { display: flex; gap: 8px; position: relative; align-items: center; }
 .menu { position: absolute; right: 0; top: calc(100% + 8px); background: var(--paper); border: 2px solid var(--ink); border-radius: 16px; padding: 6px; width: 300px; box-shadow: 6px 6px 0 var(--ink); display: grid; z-index: 50; }
 .menu[hidden] { display: none; }
-.menu--wide { width: min(380px, calc(100vw - 32px)); right: 96px; }
-@media (max-width: 560px) { .menu--wide { right: -70px; } }
-.sheet-form { padding: 8px 14px 10px; border-top: 2px solid var(--line); margin-top: 4px; }
-.menu .sheet-form label { display: block; padding: 4px 0 8px; cursor: default; }
-.menu .sheet-form label:hover { background: none; }
-.sheet-row { display: flex; gap: 6px; }
-.sheet-row input { flex: 1; min-width: 0; font-size: 15px; }
-.mhelp { font-size: 13px; color: var(--muted); margin: 8px 0 0; line-height: 1.4; }
-.merr { font-size: 13px; color: #8A2E1B; font-weight: 700; margin: 6px 0 0; }
-.merr:empty { display: none; }
 .menu button, .menu label { text-align: left; background: none; border: 0; padding: 12px 14px; border-radius: 10px; cursor: pointer; font-weight: 700; font-size: 15px; }
 .menu button:hover, .menu label:hover { background: var(--butter); }
 @media (max-width: 560px) { .brand span { display: none; } }

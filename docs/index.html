@@ -18,20 +18,7 @@
   <div class="wrap top-in">
     <a class="brand" href="#all"><img src="assets/monogram.svg" alt=""><span>Content audit</span></a>
     <div class="top-actions">
-      <button class="btn btn--sm" id="map-btn" aria-haspopup="true" aria-expanded="false">Add site map</button>
-      <div class="menu menu--wide" id="map-menu" hidden>
-        <label for="map-file">Upload a CSV file…</label>
-        <button id="drive-btn">Choose from Google Drive…</button>
-        <div class="sheet-form" id="drive-extra">
-          <p class="mhelp" id="drive-help">Pick the site map spreadsheet. The tool reads the Live site map tab.</p>
-          <div id="tab-pick" hidden>
-            <label for="tab-select">Which tab is the site map?</label>
-            <div class="sheet-row"><select id="tab-select"></select><button class="btn btn--sm" id="tab-load">Load</button></div>
-          </div>
-          <p class="merr" id="drive-err" role="alert"></p>
-        </div>
-        <button id="drive-refresh" hidden>Refresh from Google Drive</button>
-      </div>
+      <label class="btn btn--sm" for="map-file">Upload site map</label>
       <input type="file" id="map-file" accept=".csv,.tsv,text/csv" class="sr-only">
       <input type="file" id="load-file" accept=".json,application/json" class="sr-only">
       <button class="btn btn--ghost btn--sm" id="export-btn" aria-haspopup="true" aria-expanded="false">More</button>
@@ -147,7 +134,6 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="confetti" id="confetti" aria-hidden="true"></div>
 
-<script src="google-config.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

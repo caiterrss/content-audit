@@ -52,17 +52,12 @@ To run it on your own computer instead: `python audit/audit.py`, then open `docs
 
 ## Uploading a site map in the tool
 
-Anyone can choose **Add site map** in the tool, then either:
-
-- **Upload a CSV file**: a download of the *Live site map* tab (*File > Download > Comma-separated values*), or
-- **Choose from Google Drive**: pick the audit spreadsheet itself. The tool reads the *Live site map* tab, and **Refresh from Google Drive** gets the latest version. This needs a one-off Google Cloud setup, explained in [SETUP-GOOGLE-DRIVE.md](SETUP-GOOGLE-DRIVE.md).
-
-Either way, the tool:
+Anyone can choose **Upload site map** in the tool and pick a CSV of the *Live site map* tab (*File > Download > Comma-separated values*). The tool:
 
 - splits the pages into team tabs straight away, using the *Responsible for tracking* column
 - keeps the automatic results for any page the last audit run already checked
 - marks new pages "Not checked yet", rates *Informative* from the last edited date, and leaves the rest for you to rate by hand
-- remembers the site map in that browser until you choose **More > Remove uploaded site map**
+- remembers the upload in that browser until you choose **More > Remove uploaded site map**
 
 A web page can't load pages from another website, so the full automatic checks (broken links, reading ease, structure and so on) only run on GitHub. To get them for a new site map, upload the same CSV to the repo as `data/site-map.csv` (*Add file > Upload files*). The audit then runs by itself, and the tool picks up the results next time it's opened.
 
@@ -87,7 +82,6 @@ Ratings save in your browser as you go, so you can close the tab and come back. 
 
 ```
 config.json                 heuristics, verdict rules, thresholds, jargon list
-docs/google-config.js       settings for Choose from Google Drive (see SETUP-GOOGLE-DRIVE.md)
 audit/audit.py              the automatic checks (Python, no dependencies needed)
 data/                       your site map, analytics and allowed words
 docs/                       the review website (GitHub Pages)

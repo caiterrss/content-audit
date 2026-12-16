@@ -105,9 +105,9 @@ function setData(d) {
   if (d.uploaded) {
     const n = d.pages.filter(p => p.unchecked).length;
     const when = new Date(d.uploaded.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-    const src = d.uploaded.drive ? `${d.uploaded.name} from Google Drive (loaded ${when})` : `your uploaded site map, ${d.uploaded.name}`;
+    const src = `your uploaded site map, ${d.uploaded.name}`;
     $('#hero-meta').textContent = `Using ${src}: ${d.pages.length} pages${n ? `, ${n} not checked automatically yet` : ''}.`;
-    $('#foot-source').textContent = `Site map: ${d.uploaded.name}${d.uploaded.drive ? ' (Google Drive)' : ''}, loaded ${new Date(d.uploaded.at).toLocaleDateString('en-GB')}`;
+    $('#foot-source').textContent = `Site map: ${d.uploaded.name}, uploaded ${new Date(d.uploaded.at).toLocaleDateString('en-GB')}`;
   }
   renderHow(); route();
 }
@@ -155,74 +155,6 @@ function ageCheck(lastEdited) {
   return { auto: Math.max(1, Math.min(5, Math.round(5 - pen))), evidence: [`Last edited ${months} months ago (site map)`, 'Accuracy and detail not checked yet'],
     issues: months > 12 ? [`Not edited for ${months} months`] : [], recommendations: months > 12 ? ['Check facts, figures and links are still current, then republish.'] : [] };
 }
-/* ---------- Google Drive ---------- */
-const GC = window.GOOGLE_CONFIG || {};
-const driveReady = () => !!(GC.clientId && GC.apiKey && GC.appId);
-const loadScript = src => new Promise((ok, bad) => { if (document.querySelector(`script[src="${src}"]`)) return ok(); const t = document.createElement('script'); t.src = src; t.onload = ok; t.onerror = () => bad(new Error('Couldn’t reach Google. Check your connection and try again.')); document.head.appendChild(t); });
-let gToken = null, gTokenAt = 0;
-async function getToken() {
-  if (gToken && Date.now() - gTokenAt < 50 * 60e3) return gToken;
-  await loadScript('https://accounts.google.com/gsi/client');
-  return new Promise((ok, bad) => {
-    const client = google.accounts.oauth2.initTokenClient({
-      client_id: GC.clientId, scope: 'https://www.googleapis.com/auth/drive.file',
-      callback: r => r.error ? bad(new Error('Google sign-in didn’t finish. Try again.')) : (gToken = r.access_token, gTokenAt = Date.now(), ok(gToken)),
-      error_callback: () => bad(new Error('Google sign-in was closed before it finished.'))
-    });
-    client.requestAccessToken({ prompt: '' });
-  });
-}
-async function gfetch(url) {
-  const res = await fetch(url, { headers: { Authorization: `Bearer ${gToken}` } });
-  if (res.status === 401 || res.status === 403) throw new Error('Google Drive said no. Check you can open this file, and that your organisation allows this app.');
-  if (!res.ok) throw new Error(`Google Drive returned an error (${res.status}). Try again.`);
-  return res;
-}
-async function pickFromDrive() {
-  await getToken();
-  await loadScript('https://apis.google.com/js/api.js');
-  await new Promise(ok => gapi.load('picker', ok));
-  return new Promise(ok => {
-    const view = new google.picker.DocsView(google.picker.ViewId.DOCS).setMimeTypes('application/vnd.google-apps.spreadsheet,text/csv').setMode(google.picker.DocsViewMode.LIST);
-    new google.picker.PickerBuilder().addView(view).setOAuthToken(gToken).setDeveloperKey(GC.apiKey).setAppId(GC.appId)
-      .setTitle('Choose your site map').setCallback(d => {
-        if (d.action === google.picker.Action.PICKED) { const f = d.docs[0]; ok({ id: f.id, name: f.name, mime: f.mimeType }); }
-        if (d.action === google.picker.Action.CANCEL) ok(null);
-      }).build().setVisible(true);
-  });
-}
-async function sheetTabs(id) {
-  const j = await (await gfetch(`https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(id)}?fields=sheets.properties.title`)).json();
-  return j.sheets.map(t => t.properties.title);
-}
-async function readDrive(file, tab) {
-  if (file.mime === 'text/csv') return readSiteMap(await (await gfetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(file.id)}?alt=media`)).text());
-  const range = encodeURIComponent(`'${tab.replace(/'/g, "''")}'`);
-  const j = await (await gfetch(`https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(file.id)}/values/${range}?valueRenderOption=FORMATTED_VALUE`)).json();
-  return readSiteMap(j.values || []);
-}
-async function loadDriveFile(file, tab, quiet) {
-  let pages;
-  try { pages = await readDrive(file, tab); } catch (x) { if (/^Google|^Couldn/.test(x.message)) throw x; pages = []; }
-  if (!pages.length) throw new Error(`No page URLs found in ${tab ? `the ${tab} tab` : file.name}. The first column needs full URLs starting https://`);
-  const m = { name: tab ? `${file.name} (${tab})` : file.name, drive: { ...file, tab }, at: new Date().toISOString(), pages };
-  store.set(MAP_KEY, m); applySiteMap(m, !quiet);
-}
-let pending = null;
-async function startDrive() {
-  const err = $('#drive-err'); err.textContent = ''; $('#tab-pick').hidden = true;
-  if (!driveReady()) { err.textContent = 'Google Drive isn’t set up for this tool yet. Ask whoever looks after it to follow SETUP-GOOGLE-DRIVE.md, or upload a CSV file instead.'; return; }
-  try {
-    const file = await pickFromDrive(); if (!file) return;
-    if (file.mime === 'text/csv') { await loadDriveFile(file); closeMenus(); location.hash = 'all'; return; }
-    const tabs = await sheetTabs(file.id);
-    const best = tabs.find(t => /live site map/i.test(t)) || (tabs.length === 1 ? tabs[0] : null);
-    if (best) { await loadDriveFile(file, best); closeMenus(); location.hash = 'all'; return; }
-    pending = file;
-    $('#tab-select').innerHTML = tabs.map(t => `<option>${esc(t)}</option>`).join('');
-    $('#tab-pick').hidden = false; $('#map-menu').hidden = false;
-  } catch (x) { err.textContent = x.message; $('#map-menu').hidden = false; }
-}
 function applySiteMap(m, announce = true) {
   const known = new Map(checked.pages.map(p => [normUrl(p.url), p]));
   let reused = 0;
@@ -235,8 +167,7 @@ function applySiteMap(m, announce = true) {
     heur.informative = { ...ageCheck(row.lastEdited), mode: 'partial' };
     return { ...row, title: titleFromUrl(row.url), type: path ? path.replace(/-/g, ' ').replace(/^./, c => c.toUpperCase()) : 'Home', heuristics: heur, unchecked: true };
   });
-  setData({ ...checked, sample: false, pages, heuristics: checked.heuristics?.length ? checked.heuristics : DEFAULT_H, uploaded: { name: m.name, at: m.at, drive: m.drive } });
-  $('#drive-refresh').hidden = !m.drive;
+  setData({ ...checked, sample: false, pages, heuristics: checked.heuristics?.length ? checked.heuristics : DEFAULT_H, uploaded: { name: m.name, at: m.at } });
   if (announce) toast(`Loaded ${pages.length} pages across ${new Set(pages.map(p => p.tracking)).size} teams${reused ? `. ${reused} already checked` : ''}.`);
 }
 function mergeReviews(incoming, preferIncoming) {
@@ -565,30 +496,18 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'ArrowLeft') $('#p-prev').click();
   else if (e.key === 'Enter' && (!e.target.closest('button') || e.target.closest('[data-rate]'))) { e.preventDefault(); markReviewed(); }
 });
-const menus = [['#export-btn', '#export-menu'], ['#map-btn', '#map-menu']];
+const menus = [['#export-btn', '#export-menu']];
 const closeMenus = except => menus.forEach(([b, m]) => { if (m !== except) { $(m).hidden = true; $(b).setAttribute('aria-expanded', 'false'); } });
-menus.forEach(([b, m]) => $(b).addEventListener('click', () => { closeMenus(m); $(m).hidden = !$(m).hidden; $(b).setAttribute('aria-expanded', String(!$(m).hidden)); if (!$(m).hidden && m === '#map-menu') { $('#drive-err').textContent = ''; $('#drive-help').textContent = driveReady() ? 'Pick the site map spreadsheet. The tool reads the Live site map tab.' : ''; } }));
+menus.forEach(([b, m]) => $(b).addEventListener('click', () => { closeMenus(m); $(m).hidden = !$(m).hidden; $(b).setAttribute('aria-expanded', String(!$(m).hidden)); }));
 document.addEventListener('click', e => { if (!e.target.closest('.top-actions')) closeMenus(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#panel').hidden) closeMenus(); });
-$('#drive-btn').addEventListener('click', startDrive);
-$('#tab-load').addEventListener('click', async () => {
-  if (!pending) return;
-  try { await loadDriveFile(pending, $('#tab-select').value); pending = null; $('#tab-pick').hidden = true; closeMenus(); location.hash = 'all'; }
-  catch (x) { $('#drive-err').textContent = x.message; }
-});
-$('#drive-refresh').addEventListener('click', async () => {
-  const s = store.get(MAP_KEY, null); if (!s?.drive) return;
-  closeMenus();
-  try { await getToken(); await loadDriveFile(s.drive, s.drive.tab); }
-  catch (x) { toast(esc(x.message)); }
-});
 $('#map-file').addEventListener('change', async e => {
   const f = e.target.files[0]; if (!f) return;
   try {
     const pages = readSiteMap(await f.text());
     if (!pages.length) { toast("No page URLs found. The first column needs full URLs starting https://"); return; }
     const m = { name: f.name, at: new Date().toISOString(), pages };
-    store.set(MAP_KEY, m); location.hash = 'all'; closeMenus(); applySiteMap(m);
+    store.set(MAP_KEY, m); location.hash = 'all'; applySiteMap(m);
   } catch { toast("That doesn't look like a site map CSV. Download the Live site map tab as CSV and try again."); }
   e.target.value = '';
 });
