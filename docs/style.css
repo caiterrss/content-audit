@@ -62,7 +62,7 @@ h1, h2 { font-family: var(--display); font-weight: 400; text-transform: uppercas
 /* Hero */
 .hero { position: relative; overflow: hidden; padding: clamp(36px, 6vw, 72px) 0 clamp(36px, 6vw, 64px); }
 .hero-in { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: end; }
-.hero h1 { font-size: clamp(64px, 11vw, 156px); position: relative; z-index: 1; }
+.hero h1 { font-size: clamp(54px, 8.4vw, 118px); position: relative; z-index: 1; }
 .hero .underline { width: min(380px, 70%); display: block; margin: 10px 0 18px; }
 .lede { font-size: clamp(18px, 1.8vw, 21px); max-width: 32em; margin: 0 0 12px; }
 .meta { color: var(--muted); font-size: 15px; margin: 0; }
@@ -71,13 +71,14 @@ h1, h2 { font-family: var(--display); font-weight: 400; text-transform: uppercas
 .d-sparkle2 { width: 20px; left: 49%; top: 96px; }
 :root[data-theme=dark] .d-sparkle1, :root[data-theme=dark] .d-sparkle2 { filter: invert(1); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme=light]) .d-sparkle1, :root:not([data-theme=light]) .d-sparkle2 { filter: invert(1); } }
-@media (max-width: 860px) { .hero-in { grid-template-columns: 1fr; } .d-spiral { width: 96px; right: -24px; } .d-sparkle1, .d-sparkle2 { display: none; } }
+@media (max-width: 860px) { .hero-in { grid-template-columns: 1fr; } .d-spiral { width: 64px; right: -18px; top: -14px; } .d-sparkle1, .d-sparkle2 { display: none; } }
 .tally { position: relative; z-index: 1; }
 .grow-card { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 6px 18px; align-items: center; padding: 18px 22px; }
 .grow-card img { width: 120px; height: 120px; }
 .grow-card .n { display: block; font-family: var(--display); font-size: clamp(44px, 5vw, 60px); line-height: 1; color: var(--olive); }
 .grow-card b { display: block; font-size: 19px; margin-top: 4px; }
 .grow-card span { color: var(--muted); font-size: 15px; }
+.grow-msg { grid-column: 1 / -1; margin: 6px 0 0; font-weight: 700; color: var(--olive); font-size: 16px; }
 .counts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 10px 0 0; padding-top: 10px; border-top: 2px solid var(--line); font-size: 15px; }
 .counts span { color: var(--muted); }
 .counts b { display: inline; font-size: 15px; color: var(--ink); margin: 0; }

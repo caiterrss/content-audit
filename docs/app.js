@@ -13,6 +13,7 @@ const store = {
 const WORDS = ['', 'Poor', 'Weak', 'OK', 'Good', 'Great'];
 const LABEL = { Keep: 'Keep', Update: 'Update', Remove: 'Remove', Check: 'Check URL', Rate: 'Not rated yet' };
 const STAGES = [['seed', 'Seed'], ['sprout', 'Sprouting'], ['bud', 'Budding'], ['bloom', 'In bloom']];
+const GROW = ['still a seed', 'sprouting', 'budding'];
 const stageOf = (done, n) => !n || !done ? 0 : done >= n ? 3 : done / n >= .5 ? 2 : 1;
 const CHEERS = {
   Keep: ['Healthy. Leave it be.', 'One less thing to fix.'],
@@ -94,14 +95,12 @@ async function boot() {
 function setData(d) {
   data = d; data.verdict = { ...DEFAULT_VERDICT, ...(d.verdict || {}) };
   H = d.heuristics?.length ? d.heuristics : DEFAULT_H;
-  const yr = d.generated ? new Date(d.generated).getFullYear() : new Date().getFullYear();
-  $('#hero-label').textContent = `${yr} annual content audit`;
   if (d.generated) {
     const when = new Date(d.generated).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
     $('#hero-meta').textContent = `Automatic checks last run ${when}${d.spellcheck ? '' : ' (spellcheck was off)'}.`;
     $('#foot-source').textContent = `Site map: ${d.source || ''}`;
   }
-  if (d.sample) $('#hero-meta').textContent = 'Showing sample pages from a made-up charity. Upload your site map to see your own.';
+  if (d.sample) $('#hero-meta').textContent = 'The tool will show sample pages from a made-up charity until you upload your site map.';
   if (d.uploaded) {
     const n = d.pages.filter(p => p.unchecked).length;
     const when = new Date(d.uploaded.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
@@ -288,6 +287,7 @@ function renderTally() {
   $('#tally').innerHTML = `<div class="card grow-card">
     <img src="assets/garden/stage-${STAGES[si][0]}.svg" alt="">
     <div><span class="n">${pct}%</span><b>${STAGES[si][1]}</b><span>${c.reviewed} of ${ps.length} pages reviewed${left ? `, ${left} to go` : ''}</span></div>
+    <p class="grow-msg">${!ps.length ? 'Upload your site map to plant your content garden.' : si === 3 ? 'Your content garden is blooming! Keep up the good work, green fingers.' : `Your content garden is ${GROW[si]}. Review more pages to make your garden bloom!`}</p>
     <p class="counts"><span><b>${c.Keep}</b> keep</span><span><b>${c.Update}</b> update</span><span><b>${c.Remove}</b> remove</span>${c.Check ? `<span><b>${c.Check}</b> couldn't load</span>` : ''}${c.Rate ? `<span><b>${c.Rate}</b> not rated yet</span>` : ''}</p></div>`;
 }
 function renderTeam() {
