@@ -20,7 +20,7 @@ const CHEERS = {
   Update: ['Needs a little pruning.', 'Good roots, needs some work.'],
   Remove: ['Weeded out. Fewer pages, clearer site.', 'Making room to grow.'],
   Check: ['Flagged to check.'],
-  Rate: ['Saved. Rate a few more heuristics to get a recommendation.']
+  Rate: ['Saved. Rate a few more quality checks to get a recommendation.']
 };
 const MODES = { auto: 'Automatic', partial: 'Partly automatic', manual: 'Your call' };
 const KEY = 'contentAudit.reviews.v1';
@@ -363,7 +363,7 @@ function renderHow() {
   const V = data.verdict || DEFAULT_VERDICT;
   $('#rules').innerHTML = `
     <li>${sticker({ verdict: 'Remove' })}<span>Relevant rated ${V.removeIfRelevantAtOrBelow} or less, or the page scores under ${V.removeBelowPercent}%.</span></li>
-    <li>${sticker({ verdict: 'Update' })}<span>Anything in between, or any heuristic rated ${V.updateIfAnyHeuristicAtOrBelow} or less.</span></li>
+    <li>${sticker({ verdict: 'Update' })}<span>Anything in between, or any quality check rated ${V.updateIfAnyHeuristicAtOrBelow} or less.</span></li>
     <li>${sticker({ verdict: 'Keep' })}<span>Scores ${V.keepAtOrAbovePercent}% or more, with nothing weak.</span></li>`;
   $('#heur-list').innerHTML = H.map((h, i) => `<li><span class="star-num">${String(i + 1).padStart(2, '0')}</span><div><b>${esc(h.name)} <span class="mode">${MODES[h.mode] || ''}</span></b><span>${esc(h.question)}</span></div></li>`).join('');
 }
@@ -401,7 +401,7 @@ function renderPanel(keepScroll) {
     <div class="sign">
       <label>Recommendation
         <select id="f-verdict">
-          <option value="">${esc(s.auto === 'Rate' ? 'Rate more heuristics first' : s.auto ? LABEL[s.auto] + ' (from the score)' : 'From the score')}</option>
+          <option value="">${esc(s.auto === 'Rate' ? 'Rate more quality checks first' : s.auto ? LABEL[s.auto] + ' (from the score)' : 'From the score')}</option>
           ${['Keep', 'Update', 'Remove'].map(v => `<option value="${v}" ${r.verdict === v ? 'selected' : ''}>${LABEL[v]}</option>`).join('')}
         </select></label>
       <label>2026 reviewed by<input type="text" id="f-by" value="${esc(r.reviewedBy || '')}" placeholder="${esc(store.get('contentAudit.me', ''))}"></label>
@@ -413,7 +413,7 @@ function renderPanel(keepScroll) {
       <button class="btn" id="f-done">${r.reviewed ? 'Reviewed. Next page' : 'Mark as reviewed'}</button>
       ${r.reviewed ? '<button class="btn btn--ghost" id="f-undo">Undo review</button>' : ''}
     </div>
-    <p class="kbd">Shortcuts: <kbd>1</kbd>–<kbd>5</kbd> rate, <kbd>↑</kbd><kbd>↓</kbd> move between heuristics, <kbd>←</kbd><kbd>→</kbd> pages, <kbd>Enter</kbd> mark as reviewed, <kbd>Esc</kbd> close.</p>`;
+    <p class="kbd">Shortcuts: <kbd>1</kbd>–<kbd>5</kbd> rate, <kbd>↑</kbd><kbd>↓</kbd> move between checks, <kbd>←</kbd><kbd>→</kbd> pages, <kbd>Enter</kbd> mark as reviewed, <kbd>Esc</kbd> close.</p>`;
   if (keepScroll) body.scrollTop = top; else body.scrollTop = 0;
 }
 function heurBlock(p, h, i) {
@@ -439,7 +439,7 @@ function refreshScore() {
   const p = ui.list[ui.open], s = score(p);
   const sc = $('.p-score .score'); if (sc) sc.innerHTML = `${s.total}<small>out of ${s.rated * 5}</small>`;
   $('#p-sticker').innerHTML = sticker(s);
-  const opt = $('#f-verdict option'); if (opt) opt.textContent = s.auto === 'Rate' ? 'Rate more heuristics first' : `${LABEL[s.auto]} (from the score)`;
+  const opt = $('#f-verdict option'); if (opt) opt.textContent = s.auto === 'Rate' ? 'Rate more quality checks first' : `${LABEL[s.auto]} (from the score)`;
 }
 function setRating(i, n) {
   const p = ui.list[ui.open], h = H[i]; if (!p || !h || p.error) return;

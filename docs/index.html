@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Content audit</title>
-<meta name="claude:search" content="A content audit dashboard. Pages from a site map are split into team tabs, scored automatically against seven content heuristics, then reviewed by hand with 1 to 5 ratings, issues and recommendations. Each page gets a keep, update or remove verdict. Each team has a plant that grows from seed to bloom as its pages are reviewed. Scrapbook style with crayon doodles, butter and olive colours.">
+<meta name="claude:search" content="A content audit dashboard. Pages from a site map are split into team tabs, scored automatically against seven quality checks, then reviewed by hand with 1 to 5 ratings, issues and recommendations. Each page gets a keep, update or remove verdict. Each team has a plant that grows from seed to bloom as its pages are reviewed. Scrapbook style with crayon doodles, butter and olive colours.">
 <link rel="icon" href="assets/monogram.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -93,7 +93,7 @@
       </div>
 
       <div class="list-head" aria-hidden="true">
-        <span>Page</span><span>Heuristics</span><span>Score</span><span>Verdict</span>
+        <span>Page</span><span>Quality checks</span><span>Score</span><span>Verdict</span>
       </div>
       <ol class="list" id="list"></ol>
       <p class="empty" id="empty" hidden></p>
@@ -105,7 +105,7 @@
     <div class="wrap how-in">
       <div>
         <h2>How it scores</h2>
-        <p>Each heuristic is rated 1 (poor) to 5 (great), so a page can score up to 35. Automatic ratings are a starting point. Change any of them and your rating wins.</p>
+        <p>Each quality check is rated 1 (poor) to 5 (great), so a page can score up to 35. Automatic ratings are a starting point. Change any of them and your rating wins.</p>
         <ul class="rules" id="rules"></ul>
       </div>
       <ol class="heur-list" id="heur-list"></ol>

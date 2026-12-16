@@ -1,6 +1,6 @@
 # Tend the site: a content audit tool
 
-Rates every page on your site against seven content heuristics, splits the work into a tab for each team, and gives each page a recommendation to **keep**, **update** or **remove**.
+Rates every page on your site against seven quality checks, splits the work into a tab for each team, and gives each page a recommendation to **keep**, **update** or **remove**.
 
 The robot does the counting. You make the calls.
 
@@ -15,7 +15,7 @@ The robot does the counting. You make the calls.
 
 ## What's automatic and what's your call
 
-| Heuristic | How it's rated | What the script checks |
+| Quality check | How it's rated | What the script checks |
 |---|---|---|
 | Relevant | Your call | Suggests a rating from traffic and engagement, if you add analytics |
 | Error-free | Automatic | Broken links, missing images, repeated words, common misspellings, possible typos, placeholder and cut-off text |
@@ -32,7 +32,7 @@ Every automatic rating is a starting point. Your rating always wins, and is mark
 | Verdict | When |
 |---|---|
 | Remove | *Relevant* is rated 1, or the page scores under 40% |
-| Keep | The page scores 80% or more and no heuristic is rated 2 or less |
+| Keep | The page scores 80% or more and no quality check is rated 2 or less |
 | Update | Everything else |
 
 Pages that don't load (a 404, say) are flagged **Check** so you can fix the site map. Change any of these numbers in `config.json` under `verdict`.
@@ -61,7 +61,7 @@ Anyone can choose **Upload site map** in the tool and pick the site map as an Ex
 
 A web page can't load pages from another website, so the full automatic checks (broken links, reading ease, structure and so on) only run on GitHub. To get them for a new site map, upload the same file to the repo as `data/site-map.xlsx` or `data/site-map.csv` (*Add file > Upload files*). The audit then runs by itself, and the tool picks up the results next time it's opened.
 
-A page needs at least four of its seven heuristics rated before it gets a keep, update or remove recommendation. Until then it shows "Not rated yet".
+A page needs at least four of its seven quality checks rated before it gets a keep, update or remove recommendation. Until then it shows "Not rated yet".
 
 ## Sharing reviews across a team
 
@@ -81,7 +81,7 @@ Ratings save in your browser as you go, so you can close the tab and come back. 
 ## Files
 
 ```
-config.json                 heuristics, verdict rules, thresholds, jargon list
+config.json                 quality checks, verdict rules, thresholds, jargon list
 audit/audit.py              the automatic checks (Python, no dependencies needed)
 data/                       your site map, analytics and allowed words
 docs/                       the review website (GitHub Pages)
