@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Content audit</title>
-<meta name="claude:search" content="A content audit dashboard. Pages from a site map are split into team tabs, scored automatically against seven quality checks, then reviewed by hand with 1 to 5 ratings, issues and recommendations. Each page gets a keep, update or remove verdict. Each team has a plant that grows from seed to bloom as its pages are reviewed. Scrapbook style with crayon doodles, butter and olive colours.">
+<meta name="claude:search" content="A content audit tool with three pages: a dashboard, audit results and how it works. Pages from a site map are split into team tabs, scored automatically against seven quality checks, then reviewed by hand with 1 to 5 ratings, issues and recommendations. Each page gets a keep, update or remove verdict. Each team has a plant that grows from seed to bloom as its pages are reviewed. Scrapbook style with crayon doodles, butter and olive colours.">
 <link rel="icon" href="assets/monogram.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,7 +16,12 @@
 
 <header class="top">
   <div class="wrap top-in">
-    <a class="brand" href="#all"><img src="assets/monogram.svg" alt=""><span>Content audit</span></a>
+    <a class="brand" href="#dashboard"><img src="assets/monogram.svg" alt=""><span>Content audit</span></a>
+    <nav aria-label="Pages"><ul class="nav">
+      <li><a href="#dashboard" data-view="dashboard">Dashboard</a></li>
+      <li><a href="#results" data-view="results">Audit results</a></li>
+      <li><a href="#how-it-works" data-view="how">How it works</a></li>
+    </ul></nav>
     <div class="top-actions">
       <label class="btn btn--sm" for="map-file">Upload site map</label>
       <input type="file" id="map-file" accept=".csv,.tsv,.xlsx,.xlsm,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="sr-only">
@@ -37,6 +42,7 @@
 </header>
 
 <main id="main">
+ <div class="view" id="view-dashboard">
   <section class="hero">
     <img class="doodle d-spiral" src="assets/doodles/spiral.svg" alt="">
     <img class="doodle d-sparkle1" src="assets/doodles/sparkle.svg" alt="">
@@ -48,12 +54,22 @@
         <img class="underline" src="assets/doodles/scribble-underline.svg" alt="">
         <p class="lede">Every page, rated against 7 quality checks. Automated where possible, but you decide what to keep, update or remove.</p>
         <p class="meta" id="hero-meta">Loading results…</p>
+        <p class="hero-cta"><a class="btn" href="#results">See audit results</a></p>
       </div>
       <div class="tally" id="tally" aria-live="polite"></div>
     </div>
   </section>
   <div class="checker" role="presentation"></div>
+  <section class="teams-sec">
+    <div class="wrap">
+      <p class="label">Responsible for tracking</p>
+      <h2>Your teams</h2>
+      <ul class="team-cards" id="team-cards"></ul>
+    </div>
+  </section>
+ </div>
 
+ <div class="view" id="view-results" hidden>
   <nav class="tabs-wrap" aria-label="Teams">
     <div class="wrap"><div class="tabs scroll" id="tabs" role="tablist"></div></div>
   </nav>
@@ -99,7 +115,21 @@
       <p class="empty" id="empty" hidden></p>
     </div>
   </section>
+ </div>
 
+ <div class="view" id="view-how" hidden>
+  <section class="steps-sec">
+    <div class="wrap">
+      <p class="label">Using the tool</p>
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><span class="star-num">01</span><div><b>Upload your site map</b><span>Choose Upload site map and pick the Live site map as an Excel or CSV file. Pages are split into tabs by the team responsible for tracking them.</span></div></li>
+        <li><span class="star-num">02</span><div><b>Let the robot do the counting</b><span>The automatic checks run on GitHub. They look for broken links, typos, long paragraphs, hard-to-read text and more, then suggest a rating for each quality check.</span></div></li>
+        <li><span class="star-num">03</span><div><b>Review each page</b><span>Open a page from Audit results. Check the suggested ratings, change any you disagree with, and rate the ones only a person can judge, like whether the page is still relevant.</span></div></li>
+        <li><span class="star-num">04</span><div><b>Decide and export</b><span>Each page gets a recommendation to keep, update or remove. Export a tab as CSV, or copy it, and paste it into the audit sheet.</span></div></li>
+      </ol>
+    </div>
+  </section>
   <section class="how">
     <img class="doodle d-coil" src="assets/doodles/coil.svg" alt="">
     <div class="wrap how-in">
@@ -111,6 +141,7 @@
       <ol class="heur-list" id="heur-list"></ol>
     </div>
   </section>
+ </div>
 </main>
 
 <footer class="foot">

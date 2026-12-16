@@ -31,7 +31,7 @@ const DEFAULT_VERDICT = { removeIfRelevantAtOrBelow: 1, removeBelowPercent: 40, 
 
 let data = { pages: [], heuristics: [], verdict: DEFAULT_VERDICT };
 let reviews = store.get(KEY, {});
-let ui = { team: 'all', filter: 'all', q: '', sort: 'score', shown: 150, open: -1, active: 0, list: [] };
+let ui = { view: '', team: 'all', filter: 'all', q: '', sort: 'score', shown: 150, open: -1, active: 0, list: [] };
 let H = [];
 
 /* ---------- scoring ---------- */
@@ -258,28 +258,42 @@ const teams = () => {
 };
 const teamPages = () => ui.team === 'all' ? data.pages : data.pages.filter(p => slug(p.tracking || 'Unassigned') === ui.team);
 function route() {
-  const h = location.hash.slice(1);
+  const h = location.hash.slice(1) || 'dashboard';
+  const view = h === 'results' || h.startsWith('team-') ? 'results' : h === 'how-it-works' ? 'how' : 'dashboard';
   ui.team = h.startsWith('team-') ? h.slice(5) : 'all';
+  if (view !== ui.view) { ui.view = view; scrollTo(0, 0); }
+  ['dashboard', 'results', 'how'].forEach(v => { $(`#view-${v}`).hidden = v !== view; });
+  $$('.nav a').forEach(a => a.dataset.view === view ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  document.title = { dashboard: 'Content audit', results: 'Audit results · Content audit', how: 'How it works · Content audit' }[view];
   ui.shown = 150; render();
 }
 addEventListener('hashchange', route);
 
 /* ---------- rendering ---------- */
 function render() {
-  renderTabs(); renderTally(); renderTeam(); renderList();
+  renderTabs(); renderTally(); renderTeamCards(); renderTeam(); renderList();
 }
 function renderTabs() {
   const all = data.pages.length;
   const tabs = [['all', 'All teams', all, data.pages], ...teams().map(([t, n]) => [slug(t), t, n, data.pages.filter(p => (p.tracking || 'Unassigned') === t)])];
   $('#tabs').innerHTML = tabs.map(([s, name, n, ps]) => {
     const done = ps.filter(p => rev(p.url).reviewed).length;
-    return `<a class="tab" role="tab" href="#${s === 'all' ? 'all' : 'team-' + s}" aria-selected="${ui.team === s}">${esc(name)} <span class="count" aria-label="${done} of ${n} reviewed">${done}/${n}</span></a>`;
+    return `<a class="tab" role="tab" href="#${s === 'all' ? 'results' : 'team-' + s}" aria-selected="${ui.team === s}">${esc(name)} <span class="count" aria-label="${done} of ${n} reviewed">${done}/${n}</span></a>`;
   }).join('');
 }
 function counts(ps) {
   const c = { Keep: 0, Update: 0, Remove: 0, Check: 0, Rate: 0, reviewed: 0 };
   for (const p of ps) { const s = score(p); c[s.verdict]++; if (rev(p.url).reviewed) c.reviewed++; }
   return c;
+}
+function renderTeamCards() {
+  const el = $('#team-cards'); if (!el) return;
+  el.innerHTML = teams().map(([t]) => {
+    const ps = data.pages.filter(p => (p.tracking || 'Unassigned') === t), c = counts(ps), si = stageOf(c.reviewed, ps.length);
+    return `<li><a class="team-card" href="#team-${slug(t)}"><img src="assets/garden/stage-${STAGES[si][0]}.svg" alt="">
+      <b>${esc(t)}</b><span class="tc-s">${STAGES[si][1]} · ${c.reviewed} of ${ps.length} reviewed</span>
+      <span class="tc-c"><span><strong>${c.Keep}</strong> keep</span><span><strong>${c.Update}</strong> update</span><span><strong>${c.Remove}</strong> remove</span>${c.Check ? `<span><strong>${c.Check}</strong> couldn't load</span>` : ''}</span></a></li>`;
+  }).join('') || '<li class="empty">Upload your site map to see your teams here.</li>';
 }
 function renderTally() {
   const ps = teamPages(), c = counts(ps), n = ps.length || 1, pct = Math.round(c.reviewed / n * 100), left = ps.length - c.reviewed;
@@ -578,7 +592,7 @@ $('#map-file').addEventListener('change', async e => {
     const { pages, sheet } = await readUpload(f);
     if (!pages.length) { toast("No page URLs found. The page column needs full URLs starting https://"); e.target.value = ''; return; }
     const m = { name: sheet ? `${f.name} (${sheet})` : f.name, at: new Date().toISOString(), pages };
-    store.set(MAP_KEY, m); location.hash = 'all'; applySiteMap(m);
+    store.set(MAP_KEY, m); location.hash = 'dashboard'; applySiteMap(m);
   } catch (x) {
     toast(x.message === 'old-xls' ? 'That\u2019s an older Excel file (.xls). In Excel, choose File > Save As > Excel Workbook (.xlsx) and upload that.'
       : "That doesn't look like a site map. Upload the Live site map as an Excel (.xlsx) or CSV file.");
