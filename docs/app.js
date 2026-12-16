@@ -586,6 +586,7 @@ const closeMenus = except => menus.forEach(([b, m]) => { if (m !== except) { $(m
 menus.forEach(([b, m]) => $(b).addEventListener('click', () => { closeMenus(m); $(m).hidden = !$(m).hidden; $(b).setAttribute('aria-expanded', String(!$(m).hidden)); }));
 document.addEventListener('click', e => { if (!e.target.closest('.top-actions')) closeMenus(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#panel').hidden) closeMenus(); });
+$('#export-menu').addEventListener('click', e => { const b = e.target.closest('[data-export]'); if (b) doExport(b.dataset.export); });
 $('#map-file').addEventListener('change', async e => {
   const f = e.target.files[0]; if (!f) return;
   try {
