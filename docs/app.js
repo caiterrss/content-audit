@@ -31,7 +31,8 @@ const DEFAULT_VERDICT = { removeIfRelevantAtOrBelow: 1, removeBelowPercent: 40, 
 
 let data = { pages: [], heuristics: [], verdict: DEFAULT_VERDICT };
 let reviews = store.get(KEY, {});
-let ui = { view: '', team: 'all', filter: 'all', q: '', sort: 'score', shown: 150, open: -1, active: 0, list: [] };
+const PAGE_SIZE = 50;
+let ui = { view: '', team: 'all', filter: 'all', q: '', sort: 'score', shown: PAGE_SIZE, open: -1, active: 0, list: [] };
 let H = [];
 
 /* ---------- scoring ---------- */
@@ -265,7 +266,7 @@ function route() {
   ['dashboard', 'start', 'results', 'how'].forEach(v => { $(`#view-${v}`).hidden = v !== view; });
   $$('.nav a').forEach(a => a.dataset.view === view ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   document.title = { dashboard: 'Content audit', start: 'Get started · Content audit', results: 'Audit results · Content audit', how: 'How it works · Content audit' }[view];
-  ui.shown = 150; render();
+  ui.shown = PAGE_SIZE; render();
 }
 addEventListener('hashchange', route);
 
@@ -368,7 +369,7 @@ function renderList() {
       ${p.error ? '<span class="strip"></span>' : strip(p)}
       <span class="score">${s.total != null ? `${s.total}<small>${s.pct}%${s.rated < H.length ? ` · ${s.rated}/${H.length} rated` : ''}</small>` : '–'}</span>
       <span>${sticker(s)}</span></button></li>`;
-  }).join('') + (ui.list.length > ui.shown ? `<li><button class="btn btn--ghost" id="more">Show ${Math.min(150, ui.list.length - ui.shown)} more</button></li>` : '');
+  }).join('') + (ui.list.length > ui.shown ? `<li><button class="btn btn--ghost" id="more">Show ${Math.min(PAGE_SIZE, ui.list.length - ui.shown)} more</button></li>` : '');
   const e = $('#empty');
   e.hidden = ui.list.length > 0;
   e.textContent = !data.pages.length ? 'Nothing to show yet. Load an audit.json file to get started.' : ui.filter === 'todo' ? 'Nothing left to review here. Lovely.' : 'No pages match.';
@@ -535,11 +536,11 @@ $('#tabs').addEventListener('keydown', e => {
   const t = $$('.tab'), i = t.indexOf(document.activeElement); if (i < 0) return;
   const n = t[(i + (e.key === 'ArrowRight' ? 1 : -1) + t.length) % t.length]; n.focus(); n.click();
 });
-$('#filters').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; ui.filter = b.dataset.f; ui.shown = 150; renderTeam(); renderList(); });
-$('#search').addEventListener('input', e => { ui.q = e.target.value; ui.shown = 150; renderList(); });
+$('#filters').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; ui.filter = b.dataset.f; ui.shown = PAGE_SIZE; renderTeam(); renderList(); });
+$('#search').addEventListener('input', e => { ui.q = e.target.value; ui.shown = PAGE_SIZE; renderList(); });
 $('#sort').addEventListener('change', e => { ui.sort = e.target.value; renderList(); });
 $('#list').addEventListener('click', e => {
-  if (e.target.id === 'more') { ui.shown += 150; renderList(); return; }
+  if (e.target.id === 'more') { ui.shown += PAGE_SIZE; renderList(); return; }
   const b = e.target.closest('.row'); if (b) openPanel(+b.dataset.i);
 });
 $('#tend-btn').addEventListener('click', () => {
