@@ -45,21 +45,21 @@ Pages that don't load (a 404, say) are flagged **Check** so you can fix the site
    - Choose *File > Share > Publish to web*, pick the *Live site map* tab and CSV, and paste the link into `config.json` as `siteMap.csvUrl`. The audit then reads the latest version every time.
 3. **Add analytics (optional).** Save a CSV with *Page URL, Total users, Engagement rate* as `data/analytics.csv`. See `data/analytics.example.csv`.
 4. **Turn on the website.** *Settings > Pages*, source *Deploy from a branch*, branch `main`, folder `/docs`.
-5. **Run the audit.** It runs by itself whenever `data/site-map.csv` changes, and on the 1st of every month. To run it by hand, go to *Actions > Run content audit > Run workflow*, where you can audit one team or just the first few pages.
+5. **Run the audit.** It runs by itself whenever `data/site-map.xlsx` or `data/site-map.csv` changes, and on the 1st of every month. To run it by hand, go to *Actions > Run content audit > Run workflow*, where you can audit one team or just the first few pages.
 6. **Open the site** at the address GitHub Pages gives you, and start reviewing.
 
 To run it on your own computer instead: `python audit/audit.py`, then open `docs/` with any local web server (`python -m http.server -d docs`).
 
 ## Uploading a site map in the tool
 
-Anyone can choose **Upload site map** in the tool and pick a CSV of the *Live site map* tab (*File > Download > Comma-separated values*). The tool:
+Anyone can choose **Upload site map** in the tool and pick the site map as an Excel file (`.xlsx`) or a CSV. In Google Sheets, that's *File > Download > Microsoft Excel* or *Comma-separated values*. If the Excel file has several sheets, the tool uses the one called *Live site map*. Older `.xls` files need saving as `.xlsx` first. The tool:
 
 - splits the pages into team tabs straight away, using the *Responsible for tracking* column
 - keeps the automatic results for any page the last audit run already checked
 - marks new pages "Not checked yet", rates *Informative* from the last edited date, and leaves the rest for you to rate by hand
 - remembers the upload in that browser until you choose **More > Remove uploaded site map**
 
-A web page can't load pages from another website, so the full automatic checks (broken links, reading ease, structure and so on) only run on GitHub. To get them for a new site map, upload the same CSV to the repo as `data/site-map.csv` (*Add file > Upload files*). The audit then runs by itself, and the tool picks up the results next time it's opened.
+A web page can't load pages from another website, so the full automatic checks (broken links, reading ease, structure and so on) only run on GitHub. To get them for a new site map, upload the same file to the repo as `data/site-map.xlsx` or `data/site-map.csv` (*Add file > Upload files*). The audit then runs by itself, and the tool picks up the results next time it's opened.
 
 A page needs at least four of its seven heuristics rated before it gets a keep, update or remove recommendation. Until then it shows "Not rated yet".
 

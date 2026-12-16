@@ -140,9 +140,80 @@ function readSiteMap(input) {
     const url = cell('url');
     if (!/^https?:\/\//i.test(url) || cell('removed') || seen.has(url)) continue;
     seen.add(url);
-    out.push({ url, lastEdited: cell('lastEdited'), publishing: cell('publishing'), editing: cell('editing'), tracking: cell('tracking') || 'Unassigned' });
+    out.push({ url, lastEdited: excelDate(cell('lastEdited')), publishing: cell('publishing'), editing: cell('editing'), tracking: cell('tracking') || 'Unassigned' });
   }
   return out;
+}
+function excelDate(v) {
+  if (!/^\d{5}(\.\d+)?$/.test(v)) return v;
+  const d = new Date(Math.round((+v - 25569) * 864e5));
+  return `${String(d.getUTCDate()).padStart(2, '0')}/${String(d.getUTCMonth() + 1).padStart(2, '0')}/${d.getUTCFullYear()}`;
+}
+/* Minimal .xlsx reader: unzip with the browser's own decompressor, then read the sheet XML. */
+async function unzip(buf) {
+  const v = new DataView(buf), u8 = new Uint8Array(buf), files = {};
+  let eocd = -1;
+  for (let i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 66000); i--) if (v.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) throw new Error('not-zip');
+  let p = v.getUint32(eocd + 16, true);
+  const n = v.getUint16(eocd + 10, true), dec = new TextDecoder();
+  for (let k = 0; k < n; k++) {
+    if (v.getUint32(p, true) !== 0x02014b50) throw new Error('bad-zip');
+    const method = v.getUint16(p + 10, true), size = v.getUint32(p + 20, true);
+    const nl = v.getUint16(p + 28, true), xl = v.getUint16(p + 30, true), cl = v.getUint16(p + 32, true), off = v.getUint32(p + 42, true);
+    const name = dec.decode(u8.subarray(p + 46, p + 46 + nl));
+    files[name] = { method, size, off };
+    p += 46 + nl + xl + cl;
+  }
+  return async name => {
+    const f = files[name]; if (!f) return null;
+    const start = f.off + 30 + v.getUint16(f.off + 26, true) + v.getUint16(f.off + 28, true);
+    const raw = u8.subarray(start, start + f.size);
+    if (f.method === 0) return dec.decode(raw);
+    if (f.method !== 8) throw new Error('zip-method');
+    const stream = new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    return await new Response(stream).text();
+  };
+}
+async function readXlsx(buf) {
+  const get = await unzip(buf), xml = t => new DOMParser().parseFromString(t, 'application/xml');
+  const tags = (el, t) => [...el.getElementsByTagNameNS('*', t)];
+  const wb = await get('xl/workbook.xml'); if (!wb) throw new Error('not-xlsx');
+  const rels = xml(await get('xl/_rels/workbook.xml.rels') || '<r/>'), target = {};
+  for (const r of tags(rels, 'Relationship')) target[r.getAttribute('Id')] = r.getAttribute('Target');
+  const ssText = await get('xl/sharedStrings.xml');
+  const shared = ssText ? tags(xml(ssText), 'si').map(si => tags(si, 't').map(t => t.textContent).join('')) : [];
+  const col = ref => { let n = 0; for (const ch of ref.replace(/\d+$/, '')) n = n * 26 + ch.charCodeAt(0) - 64; return n - 1; };
+  const sheets = [];
+  for (const sh of tags(xml(wb), 'sheet')) {
+    const rid = sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id') || sh.getAttribute('r:id');
+    let path = target[rid] || ''; path = path.startsWith('/') ? path.slice(1) : 'xl/' + path.replace(/^\.\//, '');
+    const text = await get(path); if (!text) continue;
+    const rows = [];
+    for (const row of tags(xml(text), 'row')) {
+      const r = [], ri = +(row.getAttribute('r') || rows.length + 1) - 1;
+      for (const c of tags(row, 'c')) {
+        const t = c.getAttribute('t'), vEl = tags(c, 'v')[0];
+        let val = t === 'inlineStr' ? tags(c, 't').map(x => x.textContent).join('') : vEl ? vEl.textContent : '';
+        if (t === 's') val = shared[+val] ?? '';
+        if (t === 'b') val = val === '1' ? 'TRUE' : 'FALSE';
+        r[c.getAttribute('r') ? col(c.getAttribute('r')) : r.length] = val;
+      }
+      rows[ri] = Array.from(r, x => x ?? '');
+    }
+    sheets.push({ name: sh.getAttribute('name') || '', rows: Array.from(rows, x => x ?? []) });
+  }
+  return sheets;
+}
+async function readUpload(f) {
+  if (/\.xls$/i.test(f.name)) throw new Error('old-xls');
+  if (/\.(xlsx|xlsm)$/i.test(f.name)) {
+    const sheets = await readXlsx(await f.arrayBuffer());
+    sheets.sort((a, b) => /live site map/i.test(b.name) - /live site map/i.test(a.name));
+    for (const sh of sheets) { let pages = []; try { pages = readSiteMap(sh.rows); } catch {} if (pages.length) return { pages, sheet: sh.name }; }
+    return { pages: [] };
+  }
+  return { pages: readSiteMap(await f.text()) };
 }
 function titleFromUrl(u) {
   try { const seg = new URL(u).pathname.split('/').filter(Boolean); const t = (seg.pop() || 'Home').replace(/[-_]+/g, ' ').replace(/\.\w+$/, ''); return t.charAt(0).toUpperCase() + t.slice(1); } catch { return u; }
@@ -504,11 +575,14 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#panel'
 $('#map-file').addEventListener('change', async e => {
   const f = e.target.files[0]; if (!f) return;
   try {
-    const pages = readSiteMap(await f.text());
-    if (!pages.length) { toast("No page URLs found. The first column needs full URLs starting https://"); return; }
-    const m = { name: f.name, at: new Date().toISOString(), pages };
+    const { pages, sheet } = await readUpload(f);
+    if (!pages.length) { toast("No page URLs found. The page column needs full URLs starting https://"); e.target.value = ''; return; }
+    const m = { name: sheet ? `${f.name} (${sheet})` : f.name, at: new Date().toISOString(), pages };
     store.set(MAP_KEY, m); location.hash = 'all'; applySiteMap(m);
-  } catch { toast("That doesn't look like a site map CSV. Download the Live site map tab as CSV and try again."); }
+  } catch (x) {
+    toast(x.message === 'old-xls' ? 'That\u2019s an older Excel file (.xls). In Excel, choose File > Save As > Excel Workbook (.xlsx) and upload that.'
+      : "That doesn't look like a site map. Upload the Live site map as an Excel (.xlsx) or CSV file.");
+  }
   e.target.value = '';
 });
 $('#export-menu').addEventListener('click', e => {

@@ -192,11 +192,33 @@ def find_col(header, keys):
     return None
 
 
+def xlsx_rows(src: str):
+    """Rows from the 'Live site map' sheet of an Excel file (or the first sheet with page URLs)."""
+    import openpyxl  # installed by requirements.txt
+    p = Path(src) if Path(src).is_absolute() else ROOT / src
+    wb = openpyxl.load_workbook(p, read_only=True, data_only=True)
+    names = sorted(wb.sheetnames, key=lambda n: "live site map" not in n.lower())
+    def cell(v):
+        if isinstance(v, datetime):
+            return v.strftime("%d/%m/%Y")
+        return "" if v is None else str(v)
+    for n in names:
+        rows = [[cell(v) for v in r] for r in wb[n].iter_rows(values_only=True)]
+        if any(re.match(r"https?://", c) for r in rows for c in r[:1]):
+            return rows
+    return []
+
+
 def load_site_map(src: str, cfg) -> list[dict]:
-    text = read_source(src)
-    if text.lstrip().startswith("<"):
-        return load_xml_sitemap(text)
-    rows = list(csv.reader(io.StringIO(text)))
+    if re.search(r"\.xlsx?m?$", src, re.I):
+        if src.lower().endswith(".xls"):
+            sys.exit("Old .xls files aren't supported. Save the site map as .xlsx or .csv.")
+        rows = xlsx_rows(src)
+    else:
+        text = read_source(src)
+        if text.lstrip().startswith("<"):
+            return load_xml_sitemap(text)
+        rows = list(csv.reader(io.StringIO(text)))
     cols = cfg["siteMap"]["columns"]
     # find the header row: the first row that names a tracking column or a page column
     hdr_i = next((i for i, r in enumerate(rows)
@@ -717,11 +739,13 @@ def main():
     if args.no_links:
         cfg["crawl"]["checkLinks"] = False
     src = args.sitemap or cfg["siteMap"].get("csvUrl") or cfg["siteMap"]["csvFile"]
+    if not args.sitemap and not cfg["siteMap"].get("csvUrl") and not (ROOT / src).exists() and (ROOT / "data" / "site-map.xlsx").exists():
+        src = "data/site-map.xlsx"  # an Excel upload works as well as a CSV
     try:
         pages = load_site_map(src, cfg)
     except FileNotFoundError:
-        sys.exit(f"Couldn't find the site map at {src}. Export the 'Live site map' tab as CSV and save it as "
-                 "data/site-map.csv, or paste a published CSV link into config.json (siteMap.csvUrl).")
+        sys.exit(f"Couldn't find the site map at {src}. Upload the Live site map as data/site-map.csv "
+                 "or data/site-map.xlsx, or paste a published CSV link into config.json (siteMap.csvUrl).")
     if not pages:
         sys.exit("The site map had no page URLs in it. Check the first column holds full URLs starting https://")
     if args.team:
