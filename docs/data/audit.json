@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-16T17:42:34+00:00",
+ "generated": "2026-12-17T20:53:31+00:00",
  "source": "sample site map (a made-up charity)",
  "heuristics": [
   {
@@ -35,7 +35,7 @@
    "name": "Tone of voice",
    "question": "Does it use consistent style, voice, and messaging? Is it free from jargon? Is it engaging?",
    "mode": "partial",
-   "help": "Partly automatic: jargon list, passive voice, talking to 'you'. Check it against your TOV checker too.",
+   "help": "Partly automatic: words to avoid, passive voice, talking to 'you'. Upload your tone of voice on the How it works page to check your own words and see your principles here.",
    "link": ""
   },
   {
@@ -126,6 +126,8 @@
       "Passive voice in about 0% of sentences",
       "Says “you” 10 times"
      ],
+     "base": 0.0,
+     "wordIssues": 0,
      "mode": "partial"
     },
     "actionable": {
@@ -232,7 +234,7 @@
     "toneOfVoice": {
      "auto": 2,
      "issues": [
-      "Jargon: facilitate, going forward, holistic, in order to, leverage, multidisciplinary, outcomes-focused, pathway",
+      "Jargon: leverage, facilitate, holistic, going forward, in order to, pathway, service user, outcomes-focused",
       "Lots of passive voice (3 of 4 sentences)"
      ],
      "recommendations": [
@@ -243,6 +245,8 @@
       "Passive voice in about 75% of sentences",
       "Says “you” 0 times"
      ],
+     "base": 1.0,
+     "wordIssues": 1,
      "mode": "partial"
     },
     "actionable": {
@@ -360,6 +364,8 @@
       "Passive voice in about 0% of sentences",
       "Says “you” 0 times"
      ],
+     "base": 0.5,
+     "wordIssues": 0,
      "mode": "partial"
     },
     "actionable": {
@@ -475,6 +481,8 @@
       "Passive voice in about 12% of sentences",
       "Says “you” 3 times"
      ],
+     "base": 0.0,
+     "wordIssues": 0,
      "mode": "partial"
     },
     "actionable": {
@@ -548,7 +556,7 @@
     "informative": {
      "auto": 2,
      "issues": [
-      "Not edited for 39 months",
+      "Not edited for 40 months",
       "Thin content: 12 words"
      ],
      "recommendations": [
@@ -556,7 +564,7 @@
       "Check the page answers the user's question fully, or merge it with a related page."
      ],
      "evidence": [
-      "Last edited 2023-09-01 (site map), 39 months ago",
+      "Last edited 2023-09-01 (site map), 40 months ago",
       "12 words"
      ],
      "mode": "partial"
@@ -569,6 +577,8 @@
       "Passive voice in about 0% of sentences",
       "Says “you” 1 times"
      ],
+     "base": 0.0,
+     "wordIssues": 0,
      "mode": "partial"
     },
     "actionable": {
@@ -669,6 +679,8 @@
       "Passive voice in about 0% of sentences",
       "Says “you” 1 times"
      ],
+     "base": 0.0,
+     "wordIssues": 0,
      "mode": "partial"
     },
     "actionable": {
@@ -767,6 +779,8 @@
       "Passive voice in about 20% of sentences",
       "Says “you” 0 times"
      ],
+     "base": 0.0,
+     "wordIssues": 0,
      "mode": "partial"
     },
     "actionable": {
@@ -867,6 +881,8 @@
       "Passive voice in about 0% of sentences",
       "Says “you” 2 times"
      ],
+     "base": 0.0,
+     "wordIssues": 0,
      "mode": "partial"
     },
     "actionable": {
@@ -905,5 +921,6 @@
    "heuristics": {}
   }
  ],
+ "toneOfVoice": "default",
  "sample": true
 }

@@ -262,6 +262,32 @@ def load_xml_sitemap(text: str) -> list[dict]:
     return pages
 
 
+def load_tov(cfg):
+    """Words to avoid from data/tone-of-voice.xlsx or .csv, if there is one."""
+    for name in ("tone-of-voice.xlsx", "tone-of-voice.csv"):
+        p = ROOT / "data" / name
+        if not p.exists():
+            continue
+        if name.endswith(".xlsx"):
+            import openpyxl
+            wb = openpyxl.load_workbook(p, read_only=True, data_only=True)
+            sheet = next((wb[n] for n in wb.sheetnames if "avoid" in n.lower() or "word" in n.lower()), wb[wb.sheetnames[0]])
+            rows = [["" if v is None else str(v) for v in r] for r in sheet.iter_rows(values_only=True)]
+        else:
+            rows = list(csv.reader(io.StringIO(p.read_text(encoding="utf-8-sig"))))
+        if not rows:
+            continue
+        h = [c.strip().lower() for c in rows[0]]
+        ia = next((i for i, c in enumerate(h) if "avoid" in c or c in ("word", "words", "phrase")), 0)
+        iu = next((i for i, c in enumerate(h) if "instead" in c or c.startswith("use")), None)
+        words = [{"avoid": r[ia].strip(), "use": (r[iu].strip() if iu is not None and iu < len(r) else "")}
+                 for r in rows[1:] if ia < len(r) and r[ia].strip()]
+        if words:
+            cfg["avoidWords"], cfg["tovSource"] = words, name
+            return
+    return
+
+
 def load_analytics(src: str) -> dict[str, dict]:
     try:
         text = read_source(src)
@@ -632,11 +658,13 @@ def analyse(page, html, headers, final_url, cfg, fetcher, spell, analytics):
     # ---- Tone of voice (partly automatic)
     issues, recs, ev = [], [], []
     penalty = 0.0
-    found = sorted({j for j in cfg["jargon"] if re.search(r"\b" + re.escape(j) + r"\b", low)})
+    avoid = cfg.get("avoidWords") or [{"avoid": j, "use": ""} for j in cfg["jargon"]]
+    found = [w for w in avoid if re.search(r"\b" + re.escape(w["avoid"].lower()) + r"\b", low)]
+    word_pen = min(2, 0.5 * len(found)) if found else 0
     if found:
-        penalty += min(2, 0.5 * len(found))
-        issues.append("Jargon: " + ", ".join(found[:8]))
-        recs.append("Swap jargon for everyday words.")
+        issues.append(("Words to avoid: " if cfg.get("avoidWords") else "Jargon: ") + ", ".join(w["avoid"] for w in found[:8]))
+        swaps = [f"“{w['avoid']}” for “{w['use']}”" for w in found if w.get("use")]
+        recs.append("Swap " + ", ".join(swaps[:5]) + "." if swaps else "Swap jargon for everyday words.")
     pv = re.compile(r"\b(?:is|are|was|were|be|been|being)\s+(?:\w+ly\s+)?\w+(?:ed|en)\b", re.I)
     passive = [s for s in ss if pv.search(s)]
     if ss:
@@ -659,7 +687,8 @@ def analyse(page, html, headers, final_url, cfg, fetcher, spell, analytics):
     if all_text.count("!") > 3:
         penalty += 0.5
         issues.append(f"{all_text.count('!')} exclamation marks")
-    H["toneOfVoice"] = {"auto": clamp(5 - penalty), "issues": issues, "recommendations": recs, "evidence": ev}
+    H["toneOfVoice"] = {"auto": clamp(5 - penalty - word_pen), "issues": issues, "recommendations": recs, "evidence": ev,
+                        "base": penalty, "wordIssues": 1 if found else 0}
 
     # ---- Actionable (partly automatic)
     issues, recs, ev = [], [], []
@@ -711,6 +740,7 @@ def analyse(page, html, headers, final_url, cfg, fetcher, spell, analytics):
     path = urllib.parse.urlsplit(page["url"]).path.strip("/")
     ptype = path.split("/")[0].replace("-", " ").capitalize() if path else "Home"
     return {
+        "_text": all_text[:20000],
         "title": h1 or page_title or page["url"],
         "pageTitle": page_title,
         "type": ptype,
@@ -754,6 +784,9 @@ def main():
     if limit:
         pages = pages[:limit]
     analytics = load_analytics(args.analytics or cfg["analytics"]["csvFile"])
+    load_tov(cfg)
+    if cfg.get("avoidWords"):
+        print(f"Using your tone of voice word list: {len(cfg['avoidWords'])} words to avoid ({cfg['tovSource']})")
     spell = load_spellchecker()
     fetcher = Fetcher(cfg)
     print(f"Auditing {len(pages)} pages from {src}" + (" (spellcheck on)" if spell else " (spellcheck off: pip install pyspellchecker)"))
@@ -783,8 +816,12 @@ def main():
         "verdict": cfg["verdict"],
         "spellcheck": bool(spell),
         "pages": results,
+        "toneOfVoice": cfg.get("tovSource", "default"),
     }
+    texts = {r["url"]: r.pop("_text") for r in results if "_text" in r}
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+    # page text lets the review site re-check words when someone uploads their own tone of voice
+    (Path(args.out).parent / "text.json").write_text(json.dumps(texts, ensure_ascii=False))
     Path(args.out).write_text(json.dumps(out, ensure_ascii=False, indent=1))
     teams = sorted({r["tracking"] for r in results})
     print(f"Done. {len(results)} pages across {len(teams)} teams written to {args.out}")

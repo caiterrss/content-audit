@@ -18,6 +18,8 @@ on:
     paths:
       - "data/site-map.csv"
       - "data/site-map.xlsx"
+      - "data/tone-of-voice.xlsx"
+      - "data/tone-of-voice.csv"
       - "data/analytics.csv"
   schedule:
     - cron: "17 6 1 * *"   # 06:17 UTC on the 1st of every month
@@ -53,6 +55,6 @@ jobs:
         run: |
           git config user.name "content-audit-bot"
           git config user.email "content-audit-bot@users.noreply.github.com"
-          git add docs/data/audit.json
+          git add docs/data/audit.json docs/data/text.json
           git diff --cached --quiet || git commit -m "Audit results $(date -u +%Y-%m-%d)"
           git push

@@ -278,3 +278,18 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1.5px solid var(--muted
 main { flex: 1 0 auto; }
 .steps-pot { display: none; }
 @media (min-width: 1000px) { .steps-pot { display: block; position: absolute; right: var(--gutter); top: 150px; width: min(340px, 28vw); transform: rotate(4deg); } }
+.menu .menu-link { text-decoration: none; color: inherit; font-weight: 700; font-size: 15px; padding: 12px 14px; border-radius: 10px; }
+.menu .menu-link:hover { background: var(--butter); }
+.tov-sec { padding: clamp(48px, 7vw, 80px) 0; }
+.tov-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 56px); align-items: start; }
+@media (max-width: 860px) { .tov-in { grid-template-columns: 1fr; } }
+.tov-sec h2 { font-size: clamp(36px, 5vw, 64px); margin-bottom: 16px; }
+.tov-sec p { font-size: 17px; max-width: 34em; }
+.tov-steps { color: var(--muted); }
+.tov-card { padding: 20px 22px; }
+.tov-status { font-weight: 700; margin: 0 0 14px; }
+.tov-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.tov-p { margin: 12px 0 0; padding: 12px 14px; background: var(--butter); border: 2px dashed var(--line); border-radius: 12px; }
+.tov-p p { margin: 0 0 6px; font-weight: 700; font-size: 14px; }
+.tov-p ul { margin: 0; padding-left: 18px; font-size: 14px; }
+.tov-p li { margin: 3px 0; }

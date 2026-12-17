@@ -27,6 +27,7 @@ const KEY = 'contentAudit.reviews.v1';
 const DEFAULT_H = [{"key": "relevant", "name": "Relevant", "question": "Does it need to exist? Does it meet user needs, fit the context and feel credible for the organisation?", "mode": "manual", "help": "Your call. If analytics are loaded, you'll see a suggestion based on traffic and engagement."}, {"key": "errorFree", "name": "Error-free", "question": "Is the content free from typos, broken links, cut-off text, and missing images?", "mode": "auto", "help": "Checked automatically: broken links, missing images, repeated words, common misspellings, placeholder and cut-off text."}, {"key": "informative", "name": "Informative", "question": "Is it reliable, accurate, up-to-date, detailed enough, trustworthy?", "mode": "partial", "help": "Partly automatic: how long since it was last edited, thin content and old dates. Accuracy needs a human."}, {"key": "structured", "name": "Structured", "question": "Is it organised in a way that makes it easy to scan? Are there clear headers, short paragraphs, and bullet points?", "mode": "auto", "help": "Checked automatically: one H1, heading order, text between headings, paragraph length and lists."}, {"key": "toneOfVoice", "name": "Tone of voice", "question": "Does it use consistent style, voice, and messaging? Is it free from jargon? Is it engaging?", "mode": "partial", "help": "Partly automatic: jargon list, passive voice, talking to 'you'. Check it against your TOV checker too."}, {"key": "accessible", "name": "Accessible and inclusive", "question": "Is it concise, easy to understand and does it follow our accessibility guidelines?", "mode": "auto", "help": "Checked automatically: reading ease, sentence length, image alt text, vague link text, page language."}, {"key": "actionable", "name": "Actionable", "question": "Is there a clear, appropriate next step?", "mode": "partial", "help": "Partly automatic: looks for links, buttons and forms that tell people what to do next. You decide if it's the right step."}];
 const SITEMAP_COLS = {"url": ["page"], "lastEdited": ["last edited"], "publishing": ["responsible for publishing"], "editing": ["responsible for editing"], "tracking": ["responsible for tracking"], "removed": ["deleted, archived or changed url"]};
 const MAP_KEY = 'contentAudit.siteMap.v1';
+const TOV_KEY = 'contentAudit.toneOfVoice.v1';
 const DEFAULT_VERDICT = { removeIfRelevantAtOrBelow: 1, removeBelowPercent: 40, keepAtOrAbovePercent: 80, updateIfAnyHeuristicAtOrBelow: 2 };
 
 let data = { pages: [], heuristics: [], verdict: DEFAULT_VERDICT };
@@ -109,8 +110,68 @@ function setData(d) {
     $('#hero-meta').textContent = `Using ${src}: ${d.pages.length} pages${n ? `, ${n} not checked automatically yet` : ''}.`;
     $('#foot-source').textContent = `Site map: ${d.uploaded.name}, uploaded ${new Date(d.uploaded.at).toLocaleDateString('en-GB')}`;
   }
-  renderHow(); route();
+  applyTov(); renderHow(); route();
 }
+/* ---------- tone of voice ---------- */
+let tov = store.get(TOV_KEY, null), pageText = null;
+function tovFromRows(rows, kind) {
+  if (!rows.length) return [];
+  const h = rows[0].map(c => String(c || '').trim().toLowerCase());
+  if (kind === 'principles') {
+    const ip = Math.max(0, h.findIndex(c => /principle|value|trait|name/.test(c))), iq = h.findIndex(c => /check|question|means|descri|how/.test(c));
+    return rows.slice(1).filter(r => String(r[ip] || '').trim()).map(r => ({ name: String(r[ip]).trim(), check: iq > -1 ? String(r[iq] || '').trim() : '' }));
+  }
+  const ia = Math.max(0, h.findIndex(c => /avoid|^words?$|phrase|don/.test(c))), iu = h.findIndex(c => /instead|^use|^do$|prefer|replace/.test(c));
+  return rows.slice(1).filter(r => String(r[ia] || '').trim()).map(r => ({ avoid: String(r[ia]).trim(), use: iu > -1 ? String(r[iu] || '').trim() : '' }));
+}
+async function readTov(f) {
+  if (/\.(xlsx|xlsm)$/i.test(f.name)) {
+    const sheets = await readXlsx(await f.arrayBuffer());
+    const w = sheets.find(x => /avoid|word/i.test(x.name)), p = sheets.find(x => /principle|value|tone|trait/i.test(x.name));
+    return { words: tovFromRows((w || sheets.find(x => x !== p && !/how to/i.test(x.name)) || { rows: [] }).rows, 'words'), principles: p ? tovFromRows(p.rows, 'principles') : [] };
+  }
+  const rows = parseCSV(await f.text()), head = (rows[0] || []).join(' ').toLowerCase();
+  return /principle/.test(head) ? { words: [], principles: tovFromRows(rows, 'principles') } : { words: tovFromRows(rows, 'words'), principles: [] };
+}
+async function applyTov() {
+  if (tov?.words?.length && !pageText) {
+    try { const r = await fetch('data/text.json', { cache: 'no-store' }); pageText = r.ok ? await r.json() : {}; } catch { pageText = {}; }
+  }
+  let checked = 0;
+  for (const p of data.pages) {
+    const t = p.heuristics?.toneOfVoice; if (!t || p.unchecked) continue;
+    if (!p._tone0) p._tone0 = JSON.parse(JSON.stringify(t));
+    const o = p._tone0, text = pageText?.[p.url];
+    if (!tov?.words?.length || o.base == null || text == null) { p.heuristics.toneOfVoice = JSON.parse(JSON.stringify(o)); continue; }
+    const low = text.toLowerCase(), esc2 = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const found = tov.words.filter(w => new RegExp(`\\b${esc2(w.avoid.toLowerCase())}\\b`).test(low));
+    const issues = o.issues.slice(o.wordIssues ? 1 : 0), recs = o.recommendations.slice(o.wordIssues ? 1 : 0);
+    if (found.length) {
+      issues.unshift('Words to avoid: ' + found.slice(0, 8).map(w => w.avoid).join(', '));
+      const swaps = found.filter(w => w.use).slice(0, 5).map(w => `“${w.avoid}” for “${w.use}”`);
+      recs.unshift(swaps.length ? `Swap ${swaps.join(', ')}.` : 'Swap these for words from your tone of voice.');
+    }
+    p.heuristics.toneOfVoice = { ...o, issues, recommendations: recs, auto: Math.max(1, Math.min(5, Math.round(5 - o.base - Math.min(2, .5 * found.length)))),
+      evidence: [`Checked against your tone of voice: ${found.length} ${found.length === 1 ? 'word' : 'words'} to avoid found`, ...o.evidence] };
+    checked++;
+  }
+  renderTov(checked);
+  if (ui.view) render();
+}
+function renderTov(checked) {
+  const st = $('#tov-status'); if (!st) return;
+  $('#tov-remove').hidden = !tov;
+  if (!tov) { st.textContent = 'Using the built-in jargon list.'; return; }
+  const n = (k, one, many) => `${k} ${k === 1 ? one : many}`;
+  const parts = [tov.words.length && n(tov.words.length, 'word to avoid', 'words to avoid'), tov.principles.length && n(tov.principles.length, 'principle', 'principles')].filter(Boolean).join(' and ');
+  const noText = tov.words.length && checked === 0 && data.pages.some(p => !p.unchecked);
+  st.textContent = `Using ${tov.name}: ${parts}.` + (noText ? ' Run the automatic checks again to check your words on every page.' : '');
+}
+function tovPrompts() {
+  if (!tov?.principles?.length) return '';
+  return `<div class="tov-p"><p>Check it against your tone of voice</p><ul>${tov.principles.map(x => `<li><b>${esc(x.name)}</b>${x.check ? `: ${esc(x.check)}` : ''}</li>`).join('')}</ul></div>`;
+}
+
 /* ---------- uploaded site maps ---------- */
 function parseCSV(text) {
   const rows = []; let row = [], f = '', q = false;
@@ -260,13 +321,14 @@ const teams = () => {
 const teamPages = () => ui.team === 'all' ? data.pages : data.pages.filter(p => slug(p.tracking || 'Unassigned') === ui.team);
 function route() {
   const h = location.hash.slice(1) || 'dashboard';
-  const view = h === 'results' || h.startsWith('team-') ? 'results' : h === 'how-it-works' ? 'how' : h === 'get-started' ? 'start' : 'dashboard';
+  const view = h === 'results' || h.startsWith('team-') ? 'results' : h === 'how-it-works' || h === 'tone-of-voice' ? 'how' : h === 'get-started' ? 'start' : 'dashboard';
   ui.team = h.startsWith('team-') ? h.slice(5) : 'all';
   if (view !== ui.view) { ui.view = view; scrollTo(0, 0); }
   ['dashboard', 'start', 'results', 'how'].forEach(v => { $(`#view-${v}`).hidden = v !== view; });
   $$('.nav a').forEach(a => a.dataset.view === view ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   document.title = { dashboard: 'Content audit', start: 'Get started · Content audit', results: 'Audit results · Content audit', how: 'How it works · Content audit' }[view];
   ui.shown = PAGE_SIZE; render();
+  if (h === 'tone-of-voice') requestAnimationFrame(() => $('#tone-of-voice').scrollIntoView());
 }
 addEventListener('hashchange', route);
 
@@ -447,6 +509,7 @@ function heurBlock(p, h, i) {
     ${(a.evidence || []).length ? `<ul class="ev">${a.evidence.map(e => `<li>${esc(e)}</li>`).join('')}</ul>` : '<div style="height:14px"></div>'}
     <label for="i-${h.key}">Issues</label><textarea id="i-${h.key}" data-field="issues">${esc(issues)}</textarea>
     <label for="r-${h.key}">Recommendations</label><textarea id="r-${h.key}" data-field="recs">${esc(recs)}</textarea>
+    ${h.key === 'toneOfVoice' ? tovPrompts() : ''}
     ${tip}
   </section>`;
 }
@@ -613,6 +676,20 @@ $('#load-file').addEventListener('change', async e => {
   try { checked = JSON.parse(await f.text()); try { localStorage.removeItem(MAP_KEY); } catch {} setData(checked); toast(`Loaded ${data.pages.length} pages`); } catch { toast("That file isn't an audit.json"); }
   e.target.value = '';
 });
+$('#tov-file').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const t = await readTov(f);
+    if (!t.words.length && !t.principles.length) { toast('No words or principles found. Use the template and try again.'); }
+    else { tov = { name: f.name, at: new Date().toISOString(), ...t }; store.set(TOV_KEY, tov); await applyTov(); toast('Tone of voice added.'); }
+  } catch { toast("That file couldn't be read. Upload the template as Excel (.xlsx) or CSV."); }
+  e.target.value = '';
+});
+$('#tov-remove').addEventListener('click', async () => {
+  tov = null; try { localStorage.removeItem(TOV_KEY); } catch {}
+  await applyTov(); toast('Back to the built-in jargon list.');
+});
+$('#export-menu').addEventListener('click', e => { if (e.target.closest('.menu-link')) closeMenus(); });
 $('#import-reviews').addEventListener('change', async e => {
   const f = e.target.files[0]; if (!f) return;
   try { const j = JSON.parse(await f.text()); const n = mergeReviews(j.reviews || j, false); toast(`Loaded ${n} reviews`); } catch { toast("That file isn't a reviews.json"); }

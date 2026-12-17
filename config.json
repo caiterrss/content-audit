@@ -67,7 +67,7 @@
       "name": "Tone of voice",
       "question": "Does it use consistent style, voice, and messaging? Is it free from jargon? Is it engaging?",
       "mode": "partial",
-      "help": "Partly automatic: jargon list, passive voice, talking to 'you'. Check it against your TOV checker too.",
+      "help": "Partly automatic: words to avoid, passive voice, talking to 'you'. Upload your tone of voice on the How it works page to check your own words and see your principles here.",
       "link": ""
     },
     {

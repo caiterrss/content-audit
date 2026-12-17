@@ -34,6 +34,7 @@
         <button data-export="copy-tab">Copy this tab (paste into Sheets)</button>
         <button data-export="reviews">Save reviews (reviews.json)</button>
         <label for="import-reviews">Load reviews…</label>
+        <a href="#tone-of-voice" class="menu-link">Upload tone of voice…</a>
         <label for="load-file">Load an audit.json file…</label>
         <button data-clear-map>Remove uploaded site map</button>
       </div>
@@ -144,6 +145,26 @@
         <ul class="rules" id="rules"></ul>
       </div>
       <ol class="heur-list" id="heur-list"></ol>
+    </div>
+  </section>
+  <section class="tov-sec" id="tone-of-voice">
+    <div class="wrap tov-in">
+      <div>
+        <p class="label">Optional</p>
+        <h2>Your tone of voice</h2>
+        <p>Upload your organisation's tone of voice to check every page against your own words to avoid. Your principles also show up as prompts when someone rates Tone of voice.</p>
+        <p class="tov-steps">Download the template, fill in your words and principles, then upload it as an Excel or CSV file.</p>
+      </div>
+      <div class="card tov-card">
+        <p class="tov-status" id="tov-status">Using the built-in jargon list.</p>
+        <div class="tov-actions">
+          <label class="btn btn--sm" for="tov-file">Upload tone of voice</label>
+          <a class="btn btn--ghost btn--sm" href="assets/tone-of-voice-template.xlsx" download>Download the template</a>
+          <button class="btn btn--ghost btn--sm" id="tov-remove" hidden>Remove</button>
+        </div>
+        <input type="file" id="tov-file" accept=".xlsx,.xlsm,.csv,text/csv" class="sr-only">
+        <p class="mhelp" id="tov-note">Your tone of voice is saved in this browser only. Everyone using the tool needs to upload it, or you can add it to the GitHub repo as data/tone-of-voice.xlsx so the automatic checks use it for everyone.</p>
+      </div>
     </div>
   </section>
  </div>

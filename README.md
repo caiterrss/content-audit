@@ -63,6 +63,17 @@ A web page can't load pages from another website, so the full automatic checks (
 
 A page needs at least four of its seven quality checks rated before it gets a keep, update or remove recommendation. Until then it shows "Not rated yet".
 
+## Your tone of voice
+
+On the **How it works** page, under *Your tone of voice*, download the template (`docs/assets/tone-of-voice-template.xlsx`), fill it in and upload it. It has two sheets:
+
+- **Words to avoid:** words and phrases your content shouldn't use, and what to say instead. These replace the built-in jargon list, so every page is checked against your own words and the recommendations suggest your swaps.
+- **Our principles:** your tone of voice principles and a question for each. These show up as prompts in the review panel when someone rates Tone of voice.
+
+The tool can't judge whether a page *sounds* right, like whether it's warm or confident. That's what the principles are for: they remind the reviewer what to look for.
+
+An upload is saved in that browser only. To use your words for everyone, and in the automatic checks, add the file to the repo as `data/tone-of-voice.xlsx` (or `.csv`). The audit runs again by itself when that file changes.
+
 ## Sharing reviews across a team
 
 Ratings save in your browser as you go, so you can close the tab and come back. To share them:
